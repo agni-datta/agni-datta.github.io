@@ -1,5 +1,10 @@
 [[entries]]
 role = "Ad Hoc Reviewing"
+year = "2027"
+venues = ["STOC"]
+
+[[entries]]
+role = "Ad Hoc Reviewing"
 year = "2026"
 venues = ["TCC", "CRYPTO", "EUROCRYPT"]
 
