@@ -11,8 +11,11 @@ heading = "Publications"
 "Lawrence Roy" = "https://ldr709.gitlab.io/"
 "Eylon Yogev" = "https://eylonyogev.com/"
 
-# Optional display information absent from the ePrint citations.
+# Optional display information absent from the citations.
 # New BibTeX entries appear automatically without adding an override.
+[overrides."PKC:AbrDat27"]
+venue = "PKC"
+
 [overrides."EPRINT:ADDR26"]
 venue = "PKC"
 year = 2027

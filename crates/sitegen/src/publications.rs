@@ -5,7 +5,7 @@ use crate::{
     content::{Author, Link, load_toml},
 };
 use anyhow::{Context, Result, ensure};
-use biblatex::{ChunksExt, Entry};
+use biblatex::{ChunksExt, Entry, EntryType};
 use serde::{Deserialize, Serialize};
 use std::{cmp::Reverse, collections::BTreeMap, fs, path::Path};
 
@@ -219,8 +219,10 @@ fn paper_links(entry: &Entry) -> Result<Vec<Link>> {
             });
         }
     }
+    let forthcoming_conference_paper = entry.entry_type == EntryType::InProceedings
+        && field(entry, "note").as_deref() == Some("To appear");
     ensure!(
-        !links.is_empty(),
+        !links.is_empty() || forthcoming_conference_paper,
         "{}: add a url or doi for the online paper",
         entry.key
     );
@@ -380,5 +382,23 @@ mod tests {
             assert!(error.contains(field), "{error}");
         }
         assert!(toml::from_str::<Config>("heading = 'Publications'\nentries = []").is_err());
+    }
+
+    #[test]
+    fn renders_bibtex_without_links_for_a_forthcoming_conference_paper() {
+        let source = "@inproceedings{forthcoming, title={A forthcoming paper}, author={Agni Datta}, booktitle={PKC}, year=2027, note={To appear}}";
+        let publications = from_bibtex(source, &config()).unwrap();
+        let paper = &publications.entries[0];
+        assert_eq!(paper.status, "PKC");
+        assert!(paper.links.is_empty());
+        assert_eq!(paper.citation.entry, source);
+
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
+        let mut context = tera::Context::new();
+        context.insert("paper", paper);
+        let html = tera.render("components/paper.html", &context).unwrap();
+        assert!(html.contains("data-copy-citation"));
+        assert!(!html.contains("class=\"entry-links\""));
     }
 }
