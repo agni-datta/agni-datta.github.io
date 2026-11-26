@@ -14,6 +14,8 @@ heading = "Publications"
 # Optional display information absent from the ePrint citations.
 # New BibTeX entries appear automatically without adding an override.
 [overrides."EPRINT:ADDR26"]
+venue = "PKC"
+year = 2027
 arxiv = "https://arxiv.org/abs/2610.07351"
 
 [overrides."EPRINT:CamDat24"]
