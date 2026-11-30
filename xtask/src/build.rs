@@ -59,6 +59,8 @@ fn build_browser_wasm(root: &Path) -> Result<()> {
     bindgen.web(true)?;
     bindgen.typescript(false);
     bindgen.omit_default_module_path(false);
+    bindgen.remove_name_section(true);
+    bindgen.remove_producers_section(true);
     bindgen.generate(&staging)?;
     let generated_js = staging.join("webapp.js");
     let generated_wasm = staging.join("webapp_bg.wasm");
