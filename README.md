@@ -82,7 +82,7 @@ Each homepage section has matching filenames across `content/`, `templates/secti
 
 `sitegen::STYLE_MODULES` in `crates/sitegen/src/assets.rs` defines the CSS order for bundling, hashing, and audits. Every stylesheet must appear there. Shared rules belong in `styles/components/`; section styles contain only section-specific rules. Do not add theme-specific layout overrides or handwritten JavaScript/TypeScript; the build produces the Wasm loader.
 
-`crates/sitegen/src/lib.rs` coordinates generation. Its sibling modules handle typed content (`content.rs`), templates and routes (`render.rs`), assets (`assets.rs`), BibTeX parsing (`bibliography.rs`), publication cards (`publications.rs`), and the footer year (`calendar.rs`). The `PAGES` list in `render.rs` defines output routes, canonical URLs, and the sitemap. Homepage section templates use `components/paper.html`, `components/note.html`, and `components/reference-groups.html` for their entries. Section, BibTeX, and Overview disclosures use native browser controls.
+`crates/sitegen/src/lib.rs` coordinates generation. Its sibling modules handle typed content (`content.rs`), templates and routes (`render.rs`), assets (`assets.rs`), BibTeX parsing (`bibliography.rs`), publication cards (`publications.rs`), and the footer year and last-updated date (`calendar.rs`). The `PAGES` list in `render.rs` defines output routes, canonical URLs, and the sitemap. Homepage section templates use `components/paper.html`, `components/note.html`, and `components/reference-groups.html` for their entries. Section, BibTeX, and Overview disclosures use native browser controls.
 
 `crates/webapp/src/browser/` separates theme, publications, contact, citations, and section actions; `mod.rs` registers events and dispatches clicks. Outside that directory, `theme.rs` contains the theme preference model and cookie rules, and `publications.rs` matches search terms; both can be tested without a browser. `xtask/src/main.rs` dispatches commands to `build.rs`, `checks.rs`, and `serve.rs`; `tools.rs` runs the pinned tools. `audit.rs` checks generated output, the CSS manifest, and every Rust browser module.
 
@@ -111,6 +111,10 @@ The `EPRINT:BenDatYog26` entry comes from the paper’s [official ePrint page](h
 The website has no analytics or collection backend. Google Fonts is its only external subresource provider; downloading the fonts shares the visitor’s IP address and browser information with Google. The stylesheet request omits credentials and referrer information. The site’s only persistent preference is a first-party `theme=light` or `theme=dark` cookie, written after an explicit switch. It lasts one year, uses `SameSite=Lax`, and is `Secure` on HTTPS. No browser storage or navigation history is recorded by the runtime; the browser handles normal page navigation.
 
 The public [Privacy Note](https://agnidatta.com/privacy/) explains Google Fonts requests and GitHub Pages’ separate security logging. Removing collection code locally does not change any previously configured external hosting services.
+
+### Last-updated date
+
+The footer shows the UTC date of the latest commit that changes `content/`, `static/assets/` or `templates/pages/`. Changes to the code, styles or dependencies leave the date as it is, and uncommitted changes count only after you commit them. The build reads the date from Git and stops when the history is shallow or missing, because the date would then be wrong, so the deployment workflow fetches the full history.
 
 ### Deployment
 

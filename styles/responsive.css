@@ -65,6 +65,12 @@
 
   .site-footer {
     margin-top: 0.5rem;
+    row-gap: var(--space-xs);
+  }
+
+  .footer-updated {
+    flex-basis: 100%;
+    order: 1;
   }
 }
 

@@ -13,7 +13,7 @@ mod render;
 
 pub use assets::STYLE_MODULES;
 use assets::{build_cache_key, bundle_styles, copy_if_exists, copy_static};
-use calendar::current_utc_year;
+use calendar::{current_utc_year, last_content_update};
 use render::{BuildInfo, PAGES, load_templates, render_page, write_sitemap};
 
 /// Configuration for one deterministic site build.
@@ -74,6 +74,7 @@ fn build_inner(config: &BuildConfig) -> Result<BuildReport> {
 
     let build = BuildInfo {
         year: current_utc_year()?,
+        updated: last_content_update(root)?,
         cache_key: build_cache_key(root)?,
     };
 
