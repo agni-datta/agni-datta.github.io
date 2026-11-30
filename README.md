@@ -108,9 +108,11 @@ The `EPRINT:BenDatYog26` entry comes from the paper’s [official ePrint page](h
 
 ### Privacy
 
-The website has no analytics or collection backend. Google Fonts is its only external subresource provider; downloading the fonts shares the visitor’s IP address and browser information with Google. The stylesheet request omits credentials and referrer information. The site’s only persistent preference is a first-party `theme=light` or `theme=dark` cookie, written after an explicit switch. It lasts one year, uses `SameSite=Lax`, and is `Secure` on HTTPS. No browser storage or navigation history is recorded by the runtime; the browser handles normal page navigation.
+The website has no analytics or collection backend. Google Fonts is its only external subresource provider; downloading the fonts shares the visitor’s IP address and browser information with Google. The stylesheet request omits credentials and referrer information. The only persistent preference that the site’s code saves is a first-party `theme=light` or `theme=dark` cookie, written after an explicit switch. It lasts one year, uses `SameSite=Lax`, and is `Secure` on HTTPS. No browser storage or navigation history is recorded by the runtime; the browser handles normal page navigation.
 
-The public [Privacy Note](https://agnidatta.com/privacy/) explains Google Fonts requests and GitHub Pages’ separate security logging. Removing collection code locally does not change any previously configured external hosting services.
+Cloudflare handles the domain and its traffic. It adds a bot-detection script and a hidden link for AI crawlers to each page, and it asks browsers to report connection errors. The bot check may also set a `cf_clearance` cookie. None of this comes from this repository, and its audits cannot detect it. Change these features only in the Cloudflare dashboard, and then update the Privacy Note to match.
+
+The public [Privacy Note](https://agnidatta.com/privacy/) explains Google Fonts requests, Cloudflare’s processing and GitHub Pages’ separate security logging. Removing collection code locally does not change any previously configured external hosting services.
 
 ### Last-updated date
 
