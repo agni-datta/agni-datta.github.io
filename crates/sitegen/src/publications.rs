@@ -25,7 +25,10 @@ struct DisplayOverride {
     title: Option<String>,
     venue: Option<String>,
     year: Option<u16>,
+    note: Option<String>,
+    eprint: Option<String>,
     arxiv: Option<String>,
+    r#abstract: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -40,6 +43,8 @@ struct Publication {
     authors: Vec<Author>,
     status: String,
     year: String,
+    note: Option<String>,
+    r#abstract: Option<String>,
     links: Vec<Link>,
     citation: Citation,
 }
@@ -107,6 +112,29 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
             })
             .collect();
         let mut links = paper_links(entry)?;
+        // The citation's own url decides whether it is the ePrint version.
+        let is_eprint = links.iter().any(|link| link.label == "ePrint");
+        if let Some(url) = display.and_then(|value| value.eprint.as_ref()) {
+            ensure!(
+                url.strip_prefix("https://eprint.iacr.org/")
+                    .is_some_and(|id| !id.is_empty()),
+                "{}: eprint must be an https://eprint.iacr.org/ URL with a paper identifier",
+                entry.key
+            );
+            ensure!(
+                !is_eprint,
+                "{}: eprint is for a citation without its own ePrint url",
+                entry.key
+            );
+            // The free version comes before the publisher's DOI.
+            links.insert(
+                0,
+                Link {
+                    label: "ePrint".into(),
+                    url: url.clone(),
+                },
+            );
+        }
         if let Some(url) = display.and_then(|value| value.arxiv.as_ref()) {
             ensure!(
                 url.strip_prefix("https://arxiv.org/abs/")
@@ -119,7 +147,17 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 url: url.clone(),
             });
         }
-        let is_eprint = links.iter().any(|link| link.label == "ePrint");
+        let note = display
+            .and_then(|value| value.note.clone())
+            .or_else(|| field(entry, "note").filter(|note| note == "To appear"));
+        let r#abstract = display.and_then(|value| value.r#abstract.clone());
+        for (name, value) in [("note", &note), ("abstract", &r#abstract)] {
+            ensure!(
+                value.as_ref().is_none_or(|text| !text.trim().is_empty()),
+                "{}: {name} must not be empty",
+                entry.key
+            );
+        }
         let status = display
             .and_then(|value| value.venue.clone())
             .unwrap_or_else(|| {
@@ -150,6 +188,8 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 authors,
                 status,
                 year: year.to_string(),
+                note,
+                r#abstract,
                 links,
                 citation,
             },
@@ -317,6 +357,59 @@ mod tests {
     }
 
     #[test]
+    fn proceedings_citations_keep_an_eprint_link_note_and_abstract() {
+        let source = "@inproceedings{published, title={A published paper}, author={Agni Datta}, booktitle={Advances in Cryptology -- ASIACRYPT 2026}, year={2026}, doi={10.1007/978-3-032-45159-0_16}}";
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.published]\nvenue = 'ASIACRYPT'\neprint = 'https://eprint.iacr.org/2024/1645'\nnote = 'Full version on ePrint'\nabstract = '''\nFirst paragraph with *k*-Lin.\n\nSecond paragraph.\n'''",
+        )
+        .unwrap();
+        let result = from_bibtex(source, &config).unwrap();
+        let paper = &result.entries[0];
+        assert_eq!(paper.links[0].label, "ePrint");
+        assert_eq!(paper.links[0].url, "https://eprint.iacr.org/2024/1645");
+        assert_eq!(paper.links[1].label, "DOI");
+        assert_eq!(paper.citation.version, "Citation · 2026");
+        assert_eq!(paper.citation.entry, source);
+
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
+        let mut context = tera::Context::new();
+        context.insert("paper", paper);
+        let html = tera.render("components/paper.html", &context).unwrap();
+        assert!(html.contains("ASIACRYPT · 2026 · Full version on ePrint"));
+        assert!(html.contains("<span class=\"disclosure-label\">Abstract</span>"));
+        assert!(html.contains("<p>First paragraph with <em>k</em>-Lin.</p>"));
+        assert!(html.contains("<p>Second paragraph.</p>"));
+
+        // Only a citation without its own ePrint url takes an eprint link.
+        let duplicate: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.newer]\neprint = 'https://eprint.iacr.org/2026/2227'",
+        )
+        .unwrap();
+        let error = from_bibtex(NEWER, &duplicate).unwrap_err().to_string();
+        assert!(
+            error.contains("newer") && error.contains("eprint"),
+            "{error}"
+        );
+        for url in ["https://eprint.iacr.org/", "https://example.test/2024/1645"] {
+            let config: Config = toml::from_str(&format!(
+                "heading = 'Publications'\n[overrides.published]\neprint = '{url}'"
+            ))
+            .unwrap();
+            let error = from_bibtex(source, &config).unwrap_err().to_string();
+            assert!(
+                error.contains("published") && error.contains("eprint"),
+                "{error}"
+            );
+        }
+        let empty: Config =
+            toml::from_str("heading = 'Publications'\n[overrides.published]\nabstract = ' '")
+                .unwrap();
+        let error = from_bibtex(source, &empty).unwrap_err().to_string();
+        assert!(error.contains("abstract"), "{error}");
+    }
+
+    #[test]
     fn rejects_incomplete_or_non_arxiv_secondary_links() {
         for url in [
             "https://arxiv.org/abs/",
@@ -393,6 +486,8 @@ mod tests {
         let publications = from_bibtex(source, &config()).unwrap();
         let paper = &publications.entries[0];
         assert_eq!(paper.status, "PKC");
+        assert_eq!(paper.note.as_deref(), Some("To appear"));
+        assert!(paper.r#abstract.is_none());
         assert!(paper.links.is_empty());
         assert_eq!(paper.citation.entry, source);
 
@@ -403,6 +498,8 @@ mod tests {
         let html = tera.render("components/paper.html", &context).unwrap();
         assert!(html.contains("data-copy-citation"));
         assert!(!html.contains("class=\"entry-links\""));
+        assert!(html.contains("PKC · 2027 · To appear"));
+        assert!(!html.contains("paper-abstract"));
         assert!(html.contains("<span class=\"bib-type\">@inproceedings</span>"));
         assert!(html.contains("<span class=\"bib-key\">forthcoming</span>"));
         assert!(html.contains("<span class=\"bib-number\">2027</span>"));

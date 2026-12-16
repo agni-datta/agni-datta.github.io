@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  /* Sepia paper with deeper Nord Frost accents for legibility. */
-  --paper: #f1eadc;
-  --paper-soft: #e8dfcf;
-  --panel-bg: #f7f1e6;
+  /* Nord Snow Storm with deeper Nord Frost accents for legibility. */
+  --paper: #eceff4;
+  --paper-soft: #e5e9f0;
+  --panel-bg: #f6f8fb;
   --ink: #2e3440;
   --body-text: #434c5e;
   --muted: #5b6374;
-  --rule: #c4bdaf;
+  --rule: #c2cad6;
   --accent-primary: #304e70;
   --accent-interactive: #335674;
   --link: #2d4d70;

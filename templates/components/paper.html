@@ -5,12 +5,18 @@
     author.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
   </p>
   <p class="meta">
-    {{ paper.status }}{% if paper.status is not ending_with(pat=paper.year) %} · {{ paper.year }}{% endif %}
+    {{ paper.status }}{% if paper.status is not ending_with(pat=paper.year) %} · {{ paper.year }}{% endif %}{% if
+    paper.note %} · {{ paper.note }}{% endif %}
   </p>
   <div class="entry-actions">
     {% if paper.links | length > 0 %}
     <span class="entry-links"
     >{% for link in paper.links %}<a class="action-link" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</span>
+    {% endif %} {% if paper.abstract %}
+    <details class="paper-abstract inline-disclosure disclosure">
+      <summary><span class="disclosure-label">Abstract</span></summary>
+      <div class="abstract-body disclosure-body">{{ paper.abstract | markdown | safe }}</div>
+    </details>
     {% endif %} {% include "components/paper-citation.html" %}
   </div>
 </li>
