@@ -25,7 +25,7 @@
       class="citation-entry"
       tabindex="0"
       aria-label="BibTeX entry for {{ paper.title }}"
-    ><code>{{ paper.citation.entry }}</code></pre>
+    ><code>{% for token in paper.citation.tokens %}{% if token.kind %}<span class="bib-{{ token.kind }}">{{ token.text }}</span>{% else %}{{ token.text }}{% endif %}{% endfor %}</code></pre>
     <p class="citation-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
 </details>

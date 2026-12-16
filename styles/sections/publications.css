@@ -119,10 +119,10 @@
   font-size: 0.75rem;
   line-height: 1.7;
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-x: auto;
   padding: 1rem;
   tab-size: 2;
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 .citation-entry code {
@@ -130,6 +130,30 @@
   color: inherit;
   font: inherit;
   padding: 0;
+}
+
+.bib-type {
+  color: var(--syntax-type);
+}
+
+.bib-key {
+  color: var(--syntax-key);
+}
+
+.bib-field {
+  color: var(--syntax-field);
+}
+
+.bib-value {
+  color: var(--syntax-value);
+}
+
+.bib-number {
+  color: var(--syntax-number);
+}
+
+.bib-punct {
+  color: var(--syntax-punct);
 }
 
 .citation-status {

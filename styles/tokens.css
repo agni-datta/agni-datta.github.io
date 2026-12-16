@@ -14,6 +14,13 @@
   --heading-primary: #253e5e;
   --heading-secondary: #365777;
   --heading-tertiary: #49637e;
+  /* BibTeX highlighting in darker Nord hues, each at least 5:1 on the panel. */
+  --syntax-type: #3d5f86;
+  --syntax-key: #9a4f2d;
+  --syntax-field: #2b6577;
+  --syntax-value: #4f6b35;
+  --syntax-number: #7a4c72;
+  --syntax-punct: #5b6374;
   --max: 1100px;
   --text-section: 0.72rem;
   --tracking-section: 0.17em;
@@ -49,4 +56,11 @@ html[data-theme="pending"] {
   --heading-primary: #b9cadd;
   --heading-secondary: #9eb5cf;
   --heading-tertiary: #8aa0b9;
+  /* BibTeX highlighting in Nord Frost and Aurora. */
+  --syntax-type: #81a1c1;
+  --syntax-key: #d08770;
+  --syntax-field: #88c0d0;
+  --syntax-value: #a3be8c;
+  --syntax-number: #b48ead;
+  --syntax-punct: #a5afc1;
 }

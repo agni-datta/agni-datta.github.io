@@ -49,6 +49,7 @@ struct Citation {
     key: String,
     version: String,
     entry: String,
+    tokens: Vec<bibliography::Token>,
 }
 
 pub(crate) fn load(root: &Path) -> Result<Publications> {
@@ -135,10 +136,12 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 "Citation"
             }
         );
+        let source_entry = bibliography.source_entries[entry.key.as_str()];
         let citation = Citation {
             key: entry.key.clone(),
             version,
-            entry: bibliography.source_entries[entry.key.as_str()].to_owned(),
+            entry: source_entry.to_owned(),
+            tokens: bibliography::highlight(source_entry),
         };
         records.push((
             year,
@@ -400,5 +403,44 @@ mod tests {
         let html = tera.render("components/paper.html", &context).unwrap();
         assert!(html.contains("data-copy-citation"));
         assert!(!html.contains("class=\"entry-links\""));
+        assert!(html.contains("<span class=\"bib-type\">@inproceedings</span>"));
+        assert!(html.contains("<span class=\"bib-key\">forthcoming</span>"));
+        assert!(html.contains("<span class=\"bib-number\">2027</span>"));
+    }
+
+    #[test]
+    fn highlighted_citations_show_and_copy_the_original_text() {
+        let source = "@misc{escaped, title={A <b>bold</b> & \"quoted\" title}, author={Agni Datta}, year={2026}, url={https://eprint.iacr.org/2026/2227}}";
+        let publications = from_bibtex(source, &config()).unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
+        let mut context = tera::Context::new();
+        context.insert("paper", &publications.entries[0]);
+        let html = tera.render("components/paper.html", &context).unwrap();
+        let code = html
+            .split_once("<code>")
+            .and_then(|(_, rest)| rest.split_once("</code>"))
+            .unwrap()
+            .0;
+        assert!(code.contains("<span class=\"bib-field\">title</span>"));
+        assert!(!code.contains("<b>"));
+        // The copy button reads the text content, which is the entry with its tags removed.
+        let mut text = String::new();
+        let mut in_tag = false;
+        for ch in code.chars() {
+            match ch {
+                '<' => in_tag = true,
+                '>' => in_tag = false,
+                _ if !in_tag => text.push(ch),
+                _ => {}
+            }
+        }
+        let text = text
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&amp;", "&");
+        assert_eq!(text, source);
     }
 }
