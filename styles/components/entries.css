@@ -34,31 +34,6 @@
   min-height: 44px;
 }
 
-/* Links and disclosure controls share one row, and an open disclosure spans the width below it. */
-@supports selector(::details-content) {
-  .entry-actions {
-    align-items: center;
-    column-gap: var(--space-md);
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .entry-links {
-    float: none;
-    margin-right: 0;
-  }
-
-  .entry-actions > details {
-    display: contents;
-  }
-
-  .entry-actions > details::details-content {
-    flex-basis: 100%;
-    min-width: 0;
-    order: 1;
-  }
-}
-
 :is(.authors, .meta, .links) {
   color: var(--muted);
   font-size: var(--text-meta);

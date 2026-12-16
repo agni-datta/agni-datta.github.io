@@ -1,8 +1,7 @@
 //! Route rendering, Markdown filters, and sitemap generation.
 use crate::{assets, calendar::CalendarDate, content::SiteData};
-use anyhow::{Context as AnyhowContext, Result, anyhow};
-use math_core::{LatexToMathML, MathCoreConfig, MathDisplay};
-use pulldown_cmark::{CowStr, Event, Options, Parser, html};
+use anyhow::{Context as AnyhowContext, Result};
+use pulldown_cmark::{Options, Parser, html};
 use serde::Serialize;
 use std::fs;
 use std::path::Path;
@@ -90,45 +89,15 @@ fn inline_markdown_filter(value: &str, _: Kwargs, _: &State) -> String {
     inline_markdown_to_html(value)
 }
 
-const MARKDOWN_OPTIONS: Options = Options::ENABLE_TABLES
-    .union(Options::ENABLE_FOOTNOTES)
-    .union(Options::ENABLE_SMART_PUNCTUATION)
-    .union(Options::ENABLE_STRIKETHROUGH);
-
 fn markdown_to_html(input: &str) -> String {
-    let parser = Parser::new_ext(input, MARKDOWN_OPTIONS);
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_FOOTNOTES
+        | Options::ENABLE_SMART_PUNCTUATION
+        | Options::ENABLE_STRIKETHROUGH;
+    let parser = Parser::new_ext(input, options);
     let mut out = String::new();
     html::push_html(&mut out, parser);
     out
-}
-
-/// Renders Markdown whose `$...$` and `$$...$$` spans hold TeX math, which becomes MathML Core.
-/// Math that the converter cannot read fails the build instead of reaching the page.
-pub(crate) fn math_markdown_to_html(input: &str) -> Result<String> {
-    let converter = LatexToMathML::new(MathCoreConfig::default(), Vec::new())
-        .map_err(|(error, ..)| anyhow!("setting up the TeX converter: {error}"))?;
-    let mut events = Vec::new();
-    for event in Parser::new_ext(input, MARKDOWN_OPTIONS | Options::ENABLE_MATH) {
-        events.push(match event {
-            Event::InlineMath(tex) => math_event(&converter, &tex, MathDisplay::Inline)?,
-            Event::DisplayMath(tex) => math_event(&converter, &tex, MathDisplay::Block)?,
-            other => other,
-        });
-    }
-    let mut out = String::new();
-    html::push_html(&mut out, events.into_iter());
-    Ok(out)
-}
-
-fn math_event(
-    converter: &LatexToMathML,
-    tex: &str,
-    display: MathDisplay,
-) -> Result<Event<'static>> {
-    let result = converter
-        .convert_with_local_state(tex, display)
-        .map_err(|error| anyhow!("cannot render the TeX math `{tex}`: {error}"))?;
-    Ok(Event::InlineHtml(CowStr::from(result.mathml)))
 }
 
 fn inline_markdown_to_html(input: &str) -> String {
@@ -143,7 +112,7 @@ fn inline_markdown_to_html(input: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{inline_markdown_to_html, math_markdown_to_html};
+    use super::inline_markdown_to_html;
 
     #[test]
     fn inline_markdown_removes_only_the_wrapper_paragraph() {
@@ -151,23 +120,5 @@ mod tests {
             inline_markdown_to_html("A [link](https://example.test)."),
             "A <a href=\"https://example.test\">link</a>."
         );
-    }
-
-    #[test]
-    fn math_markdown_renders_tex_as_mathml_and_rejects_bad_tex() {
-        let html =
-            math_markdown_to_html("DDH (or $k$-Lin) modulo $N^2$, with *emphasis*.").unwrap();
-        assert!(
-            html.starts_with("<p>DDH (or <math><mi>k</mi></math>-Lin) modulo <math>"),
-            "{html}"
-        );
-        assert!(html.contains("<msup><mi>N</mi><mn>2</mn></msup>"), "{html}");
-        assert!(html.contains("<em>emphasis</em>"), "{html}");
-        assert!(!html.contains('$'), "{html}");
-        let display = math_markdown_to_html("Block:\n\n$$\\sum_{i=1}^n x_i < y$$").unwrap();
-        assert!(display.contains("<math display=\"block\">"), "{display}");
-        assert!(display.contains("&lt;"), "{display}");
-        let error = math_markdown_to_html("Broken $\\frac{1}$ math.").unwrap_err();
-        assert!(error.to_string().contains("\\frac{1}"), "{error}");
     }
 }

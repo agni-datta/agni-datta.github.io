@@ -106,36 +106,6 @@
   padding-bottom: 0;
 }
 
-/* Without ::details-content, a closed abstract still stays on the row of links. */
-.paper-abstract:not([open]) {
-  float: left;
-  margin-right: var(--space-md);
-}
-
-.abstract-body {
-  background: var(--panel-bg);
-  color: var(--muted);
-  font-size: var(--text-meta);
-  line-height: var(--leading-body);
-  padding: var(--space-md);
-}
-
-.abstract-body > :last-child {
-  margin-bottom: 0;
-}
-
-.abstract-body :is(p, ul) {
-  margin: 0 0 var(--space-sm);
-}
-
-.abstract-body ul {
-  padding-left: var(--space-lg);
-}
-
-.abstract-body li + li {
-  margin-top: var(--space-xs);
-}
-
 .citation-toolbar {
   align-items: center;
   background: var(--paper-soft);

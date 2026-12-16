@@ -3,7 +3,6 @@
 use crate::{
     bibliography,
     content::{Author, Link, load_toml},
-    render,
 };
 use anyhow::{Context, Result, ensure};
 use biblatex::{ChunksExt, Entry, EntryType};
@@ -29,7 +28,6 @@ struct DisplayOverride {
     note: Option<String>,
     eprint: Option<String>,
     arxiv: Option<String>,
-    r#abstract: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -45,17 +43,14 @@ struct Publication {
     status: String,
     year: String,
     note: Option<String>,
-    /// The abstract's Markdown rendered to HTML, with its TeX math as MathML.
-    abstract_html: Option<String>,
     links: Vec<Link>,
     citation: Citation,
 }
 
 #[derive(Debug, Serialize)]
 struct Citation {
-    key: String,
     version: String,
-    entry: String,
+    /// The original entry, split into highlighted tokens that join back to the exact text.
     tokens: Vec<bibliography::Token>,
 }
 
@@ -152,19 +147,11 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
         let note = display
             .and_then(|value| value.note.clone())
             .or_else(|| field(entry, "note").filter(|note| note == "To appear"));
-        let r#abstract = display.and_then(|value| value.r#abstract.clone());
-        for (name, value) in [("note", &note), ("abstract", &r#abstract)] {
-            ensure!(
-                value.as_ref().is_none_or(|text| !text.trim().is_empty()),
-                "{}: {name} must not be empty",
-                entry.key
-            );
-        }
-        let abstract_html = r#abstract
-            .as_deref()
-            .map(render::math_markdown_to_html)
-            .transpose()
-            .with_context(|| format!("{}: abstract", entry.key))?;
+        ensure!(
+            note.as_ref().is_none_or(|text| !text.trim().is_empty()),
+            "{}: note must not be empty",
+            entry.key
+        );
         let status = display
             .and_then(|value| value.venue.clone())
             .unwrap_or_else(|| {
@@ -181,12 +168,9 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 "Citation"
             }
         );
-        let source_entry = bibliography.source_entries[entry.key.as_str()];
         let citation = Citation {
-            key: entry.key.clone(),
             version,
-            entry: source_entry.to_owned(),
-            tokens: bibliography::highlight(source_entry),
+            tokens: bibliography::highlight(bibliography.source_entries[entry.key.as_str()]),
         };
         records.push((
             year,
@@ -196,7 +180,6 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 status,
                 year: year.to_string(),
                 note,
-                abstract_html,
                 links,
                 citation,
             },
@@ -281,10 +264,34 @@ fn paper_links(entry: &Entry) -> Result<Vec<Link>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Config, from_bibtex};
+    use super::{Config, Publication, from_bibtex};
+    use std::path::Path;
 
     fn config() -> Config {
         toml::from_str("heading = 'Publications'").unwrap()
+    }
+
+    fn templates() -> tera::Tera {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../templates");
+        crate::render::load_templates(&root).unwrap()
+    }
+
+    /// The text that the card shows and copies for the citation.
+    fn citation_text(paper: &Publication) -> String {
+        paper
+            .citation
+            .tokens
+            .iter()
+            .map(|token| token.text.as_str())
+            .collect()
+    }
+
+    fn render_card(paper: &Publication) -> String {
+        let mut context = tera::Context::new();
+        context.insert("paper", paper);
+        templates()
+            .render("components/paper.html", &context)
+            .unwrap()
     }
 
     const OLDER: &str = "@misc{older, title={{Fiat}-{Shamir} Goes Rational}, author={Campanelli, Matteo and Datta, Agni}, year=2024, url={https://eprint.iacr.org/2024/1645}}";
@@ -328,7 +335,7 @@ mod tests {
         assert_eq!(paper.status, "A journal");
         assert_eq!(paper.links[0].label, "DOI");
         assert_eq!(paper.links[0].url, "https://doi.org/10.1000/example");
-        assert_eq!(paper.citation.entry, source);
+        assert_eq!(citation_text(paper), source);
     }
 
     #[test]
@@ -340,7 +347,7 @@ mod tests {
         assert_eq!(paper.status, "ASIACRYPT");
         assert_eq!(paper.year, "2026");
         assert_eq!(paper.citation.version, "ePrint version · 2024");
-        assert_eq!(paper.citation.entry, OLDER);
+        assert_eq!(citation_text(paper), OLDER);
         // An old override cannot keep a removed paper on the site.
         assert_eq!(from_bibtex(NEWER, &config).unwrap().entries.len(), 1);
     }
@@ -360,14 +367,14 @@ mod tests {
         assert_eq!(paper.links[1].url, "https://arxiv.org/abs/2610.07351");
         assert_eq!(paper.status, "Preprint");
         assert_eq!(paper.citation.version, "ePrint version · 2026");
-        assert_eq!(paper.citation.entry, NEWER);
+        assert_eq!(citation_text(paper), NEWER);
     }
 
     #[test]
-    fn proceedings_citations_keep_an_eprint_link_note_and_abstract() {
+    fn proceedings_citations_keep_an_eprint_link_and_note() {
         let source = "@inproceedings{published, title={A published paper}, author={Agni Datta}, booktitle={Advances in Cryptology -- ASIACRYPT 2026}, year={2026}, doi={10.1007/978-3-032-45159-0_16}}";
         let config: Config = toml::from_str(
-            "heading = 'Publications'\n[overrides.published]\nvenue = 'ASIACRYPT'\neprint = 'https://eprint.iacr.org/2024/1645'\nnote = 'Full version on ePrint'\nabstract = '''\nFirst paragraph with $k$-Lin.\n\nSecond paragraph.\n'''",
+            "heading = 'Publications'\n[overrides.published]\nvenue = 'ASIACRYPT'\neprint = 'https://eprint.iacr.org/2024/1645'\nnote = 'Full version on ePrint'",
         )
         .unwrap();
         let result = from_bibtex(source, &config).unwrap();
@@ -376,17 +383,8 @@ mod tests {
         assert_eq!(paper.links[0].url, "https://eprint.iacr.org/2024/1645");
         assert_eq!(paper.links[1].label, "DOI");
         assert_eq!(paper.citation.version, "Citation · 2026");
-        assert_eq!(paper.citation.entry, source);
-
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
-        let mut context = tera::Context::new();
-        context.insert("paper", paper);
-        let html = tera.render("components/paper.html", &context).unwrap();
-        assert!(html.contains("ASIACRYPT · 2026 · Full version on ePrint"));
-        assert!(html.contains("<span class=\"disclosure-label\">Abstract</span>"));
-        assert!(html.contains("<p>First paragraph with <math><mi>k</mi></math>-Lin.</p>"));
-        assert!(html.contains("<p>Second paragraph.</p>"));
+        assert_eq!(citation_text(paper), source);
+        assert!(render_card(paper).contains("ASIACRYPT · 2026 · Full version on ePrint"));
 
         // Only a citation without its own ePrint url takes an eprint link.
         let duplicate: Config = toml::from_str(
@@ -410,19 +408,9 @@ mod tests {
             );
         }
         let empty: Config =
-            toml::from_str("heading = 'Publications'\n[overrides.published]\nabstract = ' '")
-                .unwrap();
+            toml::from_str("heading = 'Publications'\n[overrides.published]\nnote = ' '").unwrap();
         let error = from_bibtex(source, &empty).unwrap_err().to_string();
-        assert!(error.contains("abstract"), "{error}");
-        let broken: Config = toml::from_str(
-            "heading = 'Publications'\n[overrides.published]\nabstract = 'A $\\frac{1}$ bound.'",
-        )
-        .unwrap();
-        let error = format!("{:#}", from_bibtex(source, &broken).unwrap_err());
-        assert!(
-            error.contains("published: abstract") && error.contains("\\frac{1}"),
-            "{error}"
-        );
+        assert!(error.contains("note"), "{error}");
     }
 
     #[test]
@@ -444,8 +432,7 @@ mod tests {
 
     #[test]
     fn bibtex_additions_update_rendered_cards_and_publication_count() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
+        let tera = templates();
         let source = format!("{OLDER}\n{NEWER}");
         let publications = from_bibtex(&source, &config()).unwrap();
         let mut context = tera::Context::new();
@@ -503,19 +490,13 @@ mod tests {
         let paper = &publications.entries[0];
         assert_eq!(paper.status, "PKC");
         assert_eq!(paper.note.as_deref(), Some("To appear"));
-        assert!(paper.abstract_html.is_none());
         assert!(paper.links.is_empty());
-        assert_eq!(paper.citation.entry, source);
+        assert_eq!(citation_text(paper), source);
 
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
-        let mut context = tera::Context::new();
-        context.insert("paper", paper);
-        let html = tera.render("components/paper.html", &context).unwrap();
+        let html = render_card(paper);
         assert!(html.contains("data-copy-citation"));
         assert!(!html.contains("class=\"entry-links\""));
         assert!(html.contains("PKC · 2027 · To appear"));
-        assert!(!html.contains("paper-abstract"));
         assert!(html.contains("<span class=\"bib-type\">@inproceedings</span>"));
         assert!(html.contains("<span class=\"bib-key\">forthcoming</span>"));
         assert!(html.contains("<span class=\"bib-number\">2027</span>"));
@@ -525,11 +506,7 @@ mod tests {
     fn highlighted_citations_show_and_copy_the_original_text() {
         let source = "@misc{escaped, title={A <b>bold</b> & \"quoted\" title}, author={Agni Datta}, year={2026}, url={https://eprint.iacr.org/2026/2227}}";
         let publications = from_bibtex(source, &config()).unwrap();
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let tera = crate::render::load_templates(&root.join("templates")).unwrap();
-        let mut context = tera::Context::new();
-        context.insert("paper", &publications.entries[0]);
-        let html = tera.render("components/paper.html", &context).unwrap();
+        let html = render_card(&publications.entries[0]);
         let code = html
             .split_once("<code>")
             .and_then(|(_, rest)| rest.split_once("</code>"))

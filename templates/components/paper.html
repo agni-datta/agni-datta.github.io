@@ -12,11 +12,6 @@
     {% if paper.links | length > 0 %}
     <span class="entry-links"
     >{% for link in paper.links %}<a class="action-link" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</span>
-    {% endif %} {% if paper.abstract_html %}
-    <details class="paper-abstract inline-disclosure disclosure">
-      <summary><span class="disclosure-label">Abstract</span></summary>
-      <div class="abstract-body disclosure-body">{{ paper.abstract_html | safe }}</div>
-    </details>
     {% endif %} {% include "components/paper-citation.html" %}
   </div>
 </li>
