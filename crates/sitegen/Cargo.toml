@@ -9,6 +9,7 @@ rust-version.workspace = true
 [dependencies]
 anyhow = "1"
 biblatex = "0.12"
+math-core = { version = "0.9", default-features = false, features = ["std"] }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 serde = { version = "1", features = ["derive"] }
 tera = "2"

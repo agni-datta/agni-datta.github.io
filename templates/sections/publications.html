@@ -7,29 +7,40 @@
   <summary class="section-head">
     <h2 id="publications-heading" class="section-title">{{ data.publications.heading }}</h2>
   </summary>
-  <div class="publication-filter" role="search" aria-label="Publications" hidden>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <circle cx="10.5" cy="10.5" r="7.5"></circle>
-      <path d="m16 16 5 5"></path>
-    </svg>
-    <input
-      id="publication-search"
-      type="search"
-      aria-label="Filter publications by title, coauthor, or venue"
-      aria-controls="publication-list"
-      placeholder="Search"
-      autocomplete="off"
-      spellcheck="false"
+  <div class="publication-tools">
+    <div class="publication-filter" role="search" aria-label="Publications" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="10.5" cy="10.5" r="7.5"></circle>
+        <path d="m16 16 5 5"></path>
+      </svg>
+      <input
+        id="publication-search"
+        type="search"
+        aria-label="Filter publications by title, coauthor, or venue"
+        aria-controls="publication-list"
+        placeholder="Search"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <span id="publication-count" class="publication-count" role="status" aria-atomic="true">
+        {{ data.publications.entries | length }} publication{% if data.publications.entries | length != 1 %}s{% endif %}
+      </span>
+    </div>
+    <a
+      class="publication-download"
+      href="/assets/bib/references.bib"
+      download="agni-datta.bib"
+      aria-label="Download all BibTeX"
     >
-    <span id="publication-count" class="publication-count" role="status" aria-atomic="true">
-      {{ data.publications.entries | length }} publication{% if data.publications.entries | length != 1 %}s{% endif %}
-    </span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 4v11m-5-5 5 5 5-5"></path>
+        <path d="M5 19h14"></path>
+      </svg>
+      BibTeX
+    </a>
   </div>
   <p id="publication-empty" class="publication-empty" hidden>No publications match your search.</p>
   <ul id="publication-list" class="publication-list" role="list">
     {% for paper in data.publications.entries %} {% include "components/paper.html" %} {% endfor %}
   </ul>
-  <p class="publication-download">
-    <a class="action-link" href="/assets/bib/references.bib" download="agni-datta.bib">Download all BibTeX</a>
-  </p>
 </details>

@@ -1,11 +1,19 @@
+.publication-tools {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+  margin-bottom: var(--space-lg);
+}
+
 .publication-filter {
   align-items: center;
   background: var(--panel-bg);
   border: 1px solid var(--rule);
   color: var(--muted);
   display: flex;
+  flex: 1 1 auto;
   gap: 0.65rem;
-  margin-bottom: var(--space-lg);
+  min-width: 0;
   padding: 0 0.75rem;
 }
 
@@ -67,9 +75,26 @@
 }
 
 .publication-download {
-  border-top: 1px solid var(--rule);
-  margin: var(--space-lg) 0 0;
-  padding-top: var(--space-xs);
+  align-items: center;
+  background: var(--panel-bg);
+  border: 1px solid var(--rule);
+  color: var(--accent-interactive);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: var(--text-meta);
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0 0.75rem;
+}
+
+.publication-download:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.publication-download svg {
+  height: 1rem;
+  width: 1rem;
 }
 
 .publication-list > .paper:nth-child(1 of :not([hidden])) {
@@ -81,7 +106,7 @@
   padding-bottom: 0;
 }
 
-/* A closed abstract stays on the row of links, so the BibTeX control keeps its place. */
+/* Without ::details-content, a closed abstract still stays on the row of links. */
 .paper-abstract:not([open]) {
   float: left;
   margin-right: var(--space-md);

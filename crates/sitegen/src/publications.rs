@@ -3,6 +3,7 @@
 use crate::{
     bibliography,
     content::{Author, Link, load_toml},
+    render,
 };
 use anyhow::{Context, Result, ensure};
 use biblatex::{ChunksExt, Entry, EntryType};
@@ -44,7 +45,8 @@ struct Publication {
     status: String,
     year: String,
     note: Option<String>,
-    r#abstract: Option<String>,
+    /// The abstract's Markdown rendered to HTML, with its TeX math as MathML.
+    abstract_html: Option<String>,
     links: Vec<Link>,
     citation: Citation,
 }
@@ -158,6 +160,11 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 entry.key
             );
         }
+        let abstract_html = r#abstract
+            .as_deref()
+            .map(render::math_markdown_to_html)
+            .transpose()
+            .with_context(|| format!("{}: abstract", entry.key))?;
         let status = display
             .and_then(|value| value.venue.clone())
             .unwrap_or_else(|| {
@@ -189,7 +196,7 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 status,
                 year: year.to_string(),
                 note,
-                r#abstract,
+                abstract_html,
                 links,
                 citation,
             },
@@ -360,7 +367,7 @@ mod tests {
     fn proceedings_citations_keep_an_eprint_link_note_and_abstract() {
         let source = "@inproceedings{published, title={A published paper}, author={Agni Datta}, booktitle={Advances in Cryptology -- ASIACRYPT 2026}, year={2026}, doi={10.1007/978-3-032-45159-0_16}}";
         let config: Config = toml::from_str(
-            "heading = 'Publications'\n[overrides.published]\nvenue = 'ASIACRYPT'\neprint = 'https://eprint.iacr.org/2024/1645'\nnote = 'Full version on ePrint'\nabstract = '''\nFirst paragraph with *k*-Lin.\n\nSecond paragraph.\n'''",
+            "heading = 'Publications'\n[overrides.published]\nvenue = 'ASIACRYPT'\neprint = 'https://eprint.iacr.org/2024/1645'\nnote = 'Full version on ePrint'\nabstract = '''\nFirst paragraph with $k$-Lin.\n\nSecond paragraph.\n'''",
         )
         .unwrap();
         let result = from_bibtex(source, &config).unwrap();
@@ -378,7 +385,7 @@ mod tests {
         let html = tera.render("components/paper.html", &context).unwrap();
         assert!(html.contains("ASIACRYPT · 2026 · Full version on ePrint"));
         assert!(html.contains("<span class=\"disclosure-label\">Abstract</span>"));
-        assert!(html.contains("<p>First paragraph with <em>k</em>-Lin.</p>"));
+        assert!(html.contains("<p>First paragraph with <math><mi>k</mi></math>-Lin.</p>"));
         assert!(html.contains("<p>Second paragraph.</p>"));
 
         // Only a citation without its own ePrint url takes an eprint link.
@@ -407,6 +414,15 @@ mod tests {
                 .unwrap();
         let error = from_bibtex(source, &empty).unwrap_err().to_string();
         assert!(error.contains("abstract"), "{error}");
+        let broken: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.published]\nabstract = 'A $\\frac{1}$ bound.'",
+        )
+        .unwrap();
+        let error = format!("{:#}", from_bibtex(source, &broken).unwrap_err());
+        assert!(
+            error.contains("published: abstract") && error.contains("\\frac{1}"),
+            "{error}"
+        );
     }
 
     #[test]
@@ -487,7 +503,7 @@ mod tests {
         let paper = &publications.entries[0];
         assert_eq!(paper.status, "PKC");
         assert_eq!(paper.note.as_deref(), Some("To appear"));
-        assert!(paper.r#abstract.is_none());
+        assert!(paper.abstract_html.is_none());
         assert!(paper.links.is_empty());
         assert_eq!(paper.citation.entry, source);
 
