@@ -1,4 +1,4 @@
-## Website rules
+# Website rules
 
 - Never underline links in any state. Do not imitate underlines with borders, shadows, or background images on text links. Use color and visible focus outlines.
 - Preserve Albert Sans for body text, Space Mono for monospace text, and the Nocturne editorial design: darkened Nord for dark mode, Nord Snow Storm with deeper Nord blue accents for light mode, and circular icon controls.
