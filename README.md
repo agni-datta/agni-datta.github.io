@@ -1,127 +1,69 @@
----
-title: README
-aliases: README
-linter-yaml-title-alias: README
-date created: Tuesday, September 15th 2026, 6:22:04 pm
-date modified: Wednesday, October 14th 2026, 3:27:48 am
----
+# [Agni Datta](https://agnidatta.com)
 
-<!-- @format -->
+This repository holds the source of my academic website, which a small Rust generator turns into plain HTML pages, while a little Rust/Wasm runtime adds the theme switch, the publication search and the citation buttons. Everything on the homepage lives in typed TOML files and one shared BibTeX file, so most updates never touch any code.
 
-## [Agni Datta](https://agnidatta.com)
+## Running it locally
 
-An academic website generated in Rust. Every page is a complete HTML document; a small Rust/Wasm runtime handles the theme switch, publication filter, section expansion for fragment links, email button, and citation-copy buttons.
-
-The Nocturne design uses Albert Sans for body text and Space Mono for code, loaded through one Google Fonts stylesheet with `display=swap`. The palette is darkened Nord in dark mode and Nord Snow Storm with deeper Nord blue accents in light mode. Links are never underlined. The site description and the portrait also fill the Open Graph tags for link previews. Home and Privacy Note have separate URLs. The homepage lists all publications at `/#publications`, expository notes after Talks at `/#notes`, and reading references at `/#references`. About stays visible; Publications starts expanded, and Teaching, Service, Talks, Notes, and References start folded. Each section except About uses a collapsible heading with plus/minus indicators. Reference categories and topics also expand independently. Each note has a PDF link and an expandable Overview containing its description.
-
-References starts folded on page load and when returning to the page, including direct `/#references` links. Visitors expand it through its heading.
-
-### Local development
-
-Install rustup and the dprint version in `.dprint-version`. The repository pins Rust 1.97.1, rustfmt, Clippy, and the Wasm target in `rust-toolchain.toml`.
+You need rustup and the dprint version named in `.dprint-version`, and `rust-toolchain.toml` pins the rest (Rust 1.97.1, rustfmt, Clippy and the Wasm target).
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
 cargo site serve
-cargo site serve --port 8001
 ```
 
-The server watches source files and serves the last valid build at [localhost:8000](http://localhost:8000). Refresh after editing content, templates, or CSS. Restart the command after changing the Rust generator or build tooling.
+The server rebuilds on every save and serves the last good build at [localhost:8000](http://localhost:8000) (add `--port 8001` for another port), so a refresh shows your edit. When you change the Rust generator or the build tooling, though, restart the command.
 
-```bash
-cargo site build
-cargo site check
-cargo site format
-```
+| Command             | What it does                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `cargo site serve`  | Serves the site locally and rebuilds on change                                          |
+| `cargo site build`  | Builds the site into `public/`                                                          |
+| `cargo site check`  | Runs formatting, Clippy (native and Wasm), the tests, the audits and a production build |
+| `cargo site format` | Formats Rust with rustfmt and everything else with the pinned dprint plugins            |
 
-`check` runs formatting checks, native and browser-Wasm Clippy with warnings denied, Rust tests, source audits, and the production build. The generated output is replaced only after a successful build and audit. `format` uses rustfmt and pinned dprint plugins.
+Run `cargo site check` before every push, since the deployment runs the same check and refuses to publish a site that fails it. The optional browser tests need a running site and a local WebDriver, and you start them with `WEBDRIVER_URL=http://localhost:4444 cargo test -p browser-tests --test webdriver -- --ignored --test-threads=1`.
 
-The optional Rust WebDriver tests need a running site and local driver:
+## Updating the content
 
-```bash
-WEBDRIVER_URL=http://localhost:4444 cargo test -p browser-tests --test webdriver -- --ignored --test-threads=1
-```
+| To change                                                                 | Edit                                                                                                    |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A paper                                                                   | `static/assets/bib/references.bib`                                                                      |
+| How a paper appears (author links, an extra arXiv or ePrint link, a note) | `content/publications.toml`                                                                             |
+| Teaching, service, talks or expository notes                              | the `[[entries]]` in `teaching.toml`, `service.toml`, `talks.toml` or `notes.toml`                      |
+| Reading references                                                        | the nested `[[groups]]`, `[[groups.topics]]` and `[[groups.topics.items]]` in `content/references.toml` |
+| The profile, the about text or the contact address                        | `content/profile.toml` and `content/about.toml`                                                         |
+| The site title, description and base URL                                  | `content/site.toml`                                                                                     |
 
-### Source layout
+**Papers.** Every entry in the BibTeX file becomes a publication card with its title, authors, year, links and a BibTeX disclosure, so you never keep a second list in TOML. Each entry needs a `title`, an `author` and a `year`, plus a `url` or `doi` when the paper is online, and you should write it with literal braced values (no string macros or cross-references). Missing fields, duplicate keys and malformed entries stop the build with a message that says what went wrong. Authors appear in the order of the BibTeX file, which for these papers is surname order, and the card takes its venue from `booktitle` or `journal` (an ePrint entry shows as a preprint), while the cards sort by year with the newest first. Leave out private submissions and work in preparation, while a forthcoming paper can appear as an `@inproceedings` entry with `note = {To appear}`.
 
-| Path                    | Purpose                                             |
-| ----------------------- | --------------------------------------------------- |
-| `content/site.toml`     | Site title, description and base URL                |
-| `content/`              | One typed TOML file per section                     |
-| `templates/layouts/`    | HTML document shell                                 |
-| `templates/pages/`      | Home composition, Privacy Note and 404              |
-| `templates/sections/`   | One template per homepage section                   |
-| `templates/components/` | Shared chrome, entries and profile icons            |
-| `styles/tokens.css`     | Palettes, typography and spacing variables          |
-| `styles/foundation.css` | Element defaults, prose and link/focus rules        |
-| `styles/layout.css`     | Page grids and containers                           |
-| `styles/components/`    | Chrome, controls, sections, entries and disclosures |
-| `styles/sections/`      | One stylesheet per homepage section                 |
-| `styles/responsive.css` | Viewport, motion and print rules                    |
-| `static/assets/`        | Images, PDFs and the shared bibliography            |
-| `crates/sitegen/`       | Content, rendering, assets and bibliography         |
-| `crates/webapp/`        | Theme, search, sections, contact and citations      |
-| `crates/browser-tests/` | Optional WebDriver integration tests                |
-| `xtask/`                | Build, checks, server and audits                    |
-| `public/`, `target/`    | Ignored generated output and build artifacts        |
+**Display overrides.** In `content/publications.toml`, an `[overrides."KEY"]` table can change the card's title, venue, year or note, or add an `arxiv` or `eprint` link, while the copied citation keeps the original record. An override never creates a paper that the bibliography lacks, and `[author_links]` turns a coauthor's name into a link to their homepage.
 
-Each homepage section has matching filenames across `content/`, `templates/sections/`, and `styles/sections/`:
+**Sections.** Each homepage section has one content file, one template and one stylesheet, all with the same stem (`profile`, `about`, `publications`, `teaching`, `service`, `talks`, `notes` and `references`). An unknown field in a content file fails the build, so a field that you remove can never linger unused.
 
-| Section          | Filename stem  |
-| ---------------- | -------------- |
-| Profile          | `profile`      |
-| About            | `about`        |
-| Publications     | `publications` |
-| Teaching         | `teaching`     |
-| Service          | `service`      |
-| Talks            | `talks`        |
-| Expository notes | `notes`        |
-| References       | `references`   |
+**Contact address.** The address sits in `content/profile.toml` twice, once encoded as Base64 in `email_token` and once in readable form with `[at]` and `[dot]` in `email_display`. The page shows the readable form and decodes the address only when a visitor clicks it, which keeps it out of the page text (this deters simple scrapers, though it is no real protection).
 
-`teaching.toml`, `service.toml`, `talks.toml`, and `notes.toml` use `[[entries]]`. Publications comes from the shared BibTeX file; `publications.toml` only configures its presentation. References has nested `[[groups]]`, `[[groups.topics]]`, and `[[groups.topics.items]]` matching its expandable categories and topics. Unknown content fields fail the build, so removed fields cannot silently remain unused.
+## How the code fits together
 
-`sitegen::STYLE_MODULES` in `crates/sitegen/src/assets.rs` defines the CSS order for bundling, hashing, and audits. Every stylesheet must appear there. Shared rules belong in `styles/components/`; section styles contain only section-specific rules. Do not add theme-specific layout overrides or handwritten JavaScript/TypeScript; the build produces the Wasm loader.
+| Path                    | Purpose                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `content/`              | One typed TOML file per section                                                                                             |
+| `templates/`            | The page shell (`layouts/`), the pages (`pages/`), one template per section (`sections/`) and shared pieces (`components/`) |
+| `styles/`               | Tokens, foundation and layout rules, then shared components, one file per section and the responsive rules                  |
+| `static/assets/`        | Images, PDFs and the shared bibliography                                                                                    |
+| `crates/sitegen/`       | The generator, with content, rendering, assets, BibTeX parsing and the publication cards                                    |
+| `crates/webapp/`        | The browser runtime for the theme, search, sections, contact and citations                                                  |
+| `crates/browser-tests/` | Optional WebDriver tests                                                                                                    |
+| `xtask/`                | The build, check, serve and audit commands                                                                                  |
 
-`crates/sitegen/src/lib.rs` coordinates generation. Its sibling modules handle typed content (`content.rs`), templates and routes (`render.rs`), assets (`assets.rs`), BibTeX parsing and highlighting (`bibliography.rs`), publication cards (`publications.rs`), and the footer year and last-updated date (`calendar.rs`). The `PAGES` list in `render.rs` defines output routes, canonical URLs, and the sitemap. Homepage section templates use `components/paper.html`, `components/note.html`, and `components/reference-groups.html` for their entries. Section, BibTeX, and Overview disclosures use native browser controls.
+The bundle order of the CSS lives in `sitegen::STYLE_MODULES` in `crates/sitegen/src/assets.rs`, and the audits reject any stylesheet that the list leaves out. Likewise, the `PAGES` list in `render.rs` defines the routes, the canonical URLs and the sitemap. Everything that a visitor folds or expands uses native browser disclosures, so the page still works without the runtime, and the build generates the Wasm loader, so the repository has no handwritten JavaScript.
 
-`crates/webapp/src/browser/` separates theme, publications, contact, citations, and section actions; `mod.rs` registers events and dispatches clicks. Outside that directory, `theme.rs` contains the theme preference model and cookie rules, and `publications.rs` matches search terms; both can be tested without a browser. `xtask/src/main.rs` dispatches commands to `build.rs`, `checks.rs`, and `serve.rs`; `tools.rs` runs the pinned tools. `audit.rs` checks generated output, the CSS manifest, and every Rust browser module.
+## Privacy
 
-### Contact
+The site has no analytics and no backend, and the only thing that its code stores is a `theme` cookie after a visitor switches themes (first-party, one year, `SameSite=Lax`). Google Fonts serves the two typefaces (Albert Sans and Space Mono), so loading them shares the visitor's IP address with Google. Cloudflare, which handles the domain, adds its own bot check and error reporting outside this repository, and GitHub Pages keeps its own logs, which the [Privacy Note](https://agnidatta.com/privacy/) explains. When you change any of those services in their dashboards, update the Privacy Note to match.
 
-Store the contact address as Base64 in `email_token` in `content/profile.toml`, and its readable form with `[at]` and `[dot]` in `email_display`. The displayed text opens the visitor’s email app on click; the decoded address is never inserted into page text or a persistent link. With JavaScript disabled, the readable form remains visible. This is reversible obfuscation, not protection against scraping, and earlier Git commits can still contain the original address.
+## Deployment
 
-### Publications and citations
+A push to `main` starts the GitHub Pages workflow, which checks the site and publishes `public/`. The footer shows the date of the latest commit that touched `content/`, `static/assets/` or `templates/pages/`, so the workflow fetches the full history to read it, and only sources belong in Git, since the build generates `public/` and `target/`.
 
-Add, edit, or remove papers in `static/assets/bib/references.bib`. The generator creates a publication card for every entry, including its title, authors, paper links, year, and BibTeX disclosure. The publication count updates automatically. No matching TOML entry is needed. During local development the server rebuilds when this file changes; refresh to see the result.
+## License
 
-The publication search filters titles, coauthors, and venue labels as you type and shows the matching count. Multiple search terms must all match the same paper, regardless of case. Queries stay in the current page; the runtime neither stores nor sends them. Folding the section preserves the current search. Without the runtime, the search control stays hidden; section folding and BibTeX disclosures still work.
-
-Each entry needs `title`, `author`, and `year`. Include a `url` or `doi` for papers available online. For a forthcoming conference paper, an `@inproceedings` entry with `note = {To appear}` can show its BibTeX citation while its public copy is pending. Omit private submissions and work in preparation. Authors follow the BibTeX order, which should be surname order for these papers. The build parser handles brace-protected titles, TeX accents, and both `First Last` and `Last, First` names. Original entry text remains unchanged in the disclosure and shared bibliography.
-
-Venue labels come from `booktitle` or `journal`/`journaltitle`; ePrint entries default to **Preprint**. Paper links use **ePrint**, **PDF**, **Paper**, or **DOI** according to their fields. Cards sort by descending year, keeping bibliography order within a year. `content/publications.toml` contains the section heading, optional `[author_links]` keyed by display name, and optional `[overrides."CITATION:KEY"]` with `title`, `venue`, `year`, `note`, or an `eprint` or `arxiv` URL. The `arxiv` override adds an **arXiv** link while the BibTeX citation remains the ePrint record, and the `eprint` override puts an **ePrint** link before the DOI of a proceedings citation. A `note` appears after the venue and year, and an entry whose BibTeX `note` is `To appear` shows that note without an override. Unknown authors display as plain text until you add a homepage link. Overrides affect the card, while the citation keeps its own title and year; an override never creates a paper that is absent from the bibliography.
-
-Add self-contained, brace-delimited entries with literal field values rather than external string macros or cross-references. Missing required fields, duplicate keys or fields, and malformed entries fail the build with an explanation. Individual papers have their paper links beside a **BibTeX** disclosure, with the citation key visible only inside the expanded entry. The disclosures work without JavaScript; copying writes only the displayed entry after a click and reports whether it succeeded. The build colours each entry's type, key, field names and values from the `--syntax-*` tokens, and long lines scroll sideways instead of wrapping, while the copied text stays the original entry. A **BibTeX** button beside the search bar downloads `references.bib` itself.
-
-The `AC:CamDat26` record cites the published ASIACRYPT 2026 chapter. Its fields come from the [Crossref record of its DOI](https://api.crossref.org/works/10.1007/978-3-032-45159-0_16), checked on 16 December 2026, because the [CryptoBib export](https://github.com/cryptobib/export/blob/master/crypto.bib) has no ASIACRYPT 2026 entries yet. That record gives no volume, part or editors, so the entry omits them; replace it with the CryptoBib record once one exists. Its display override keeps the free ePrint version of that earlier preprint as the first link.
-
-The `EPRINT:BenDatYog26` entry comes from the paper’s [official ePrint page](https://eprint.iacr.org/2026/2227), checked on 5 October 2026. We list its authors in surname order in both the homepage and bibliography. The paper is not yet in the CryptoBib export; its key uses that author order with the [CryptoBib labeling conventions](https://cryptobib.di.ens.fr/manual).
-
-### Privacy
-
-The website has no analytics or collection backend. Google Fonts is its only external subresource provider; downloading the fonts shares the visitor’s IP address and browser information with Google. The stylesheet request omits credentials and referrer information. The only persistent preference that the site’s code saves is a first-party `theme=light` or `theme=dark` cookie, written after an explicit switch. It lasts one year, uses `SameSite=Lax`, and is `Secure` on HTTPS. No browser storage or navigation history is recorded by the runtime; the browser handles normal page navigation.
-
-Cloudflare handles the domain and its traffic. It adds a bot-detection script and a hidden link for AI crawlers to each page, and it asks browsers to report connection errors. The bot check may also set a `cf_clearance` cookie. None of this comes from this repository, and its audits cannot detect it. Change these features only in the Cloudflare dashboard, and then update the Privacy Note to match.
-
-The public [Privacy Note](https://agnidatta.com/privacy/) explains Google Fonts requests, Cloudflare’s processing and GitHub Pages’ separate security logging. Removing collection code locally does not change any previously configured external hosting services.
-
-### Last-updated date
-
-The footer shows the UTC date of the latest commit that changes `content/`, `static/assets/` or `templates/pages/`. Changes to the code, styles or dependencies leave the date as it is, and uncommitted changes count only after you commit them. The build reads the date from Git and stops when the history is shallow or missing, because the date would then be wrong, so the deployment workflow fetches the full history.
-
-### Deployment
-
-The GitHub Pages workflow reads the pinned Rust and dprint versions, checks the repository, and publishes `public/` when `main` is pushed. Only source files belong in Git; `public/` and `target/` are generated and ignored. Run `cargo site check` before pushing.
-
-### License
-
-Site code: [MIT](LICENSE). [Albert Sans](https://fonts.google.com/specimen/Albert+Sans) and [Space Mono](https://fonts.google.com/specimen/Space+Mono) are served by Google Fonts; no font files are bundled in this repository. The shared `--sans` and `--mono` tokens select the two families.
+The site code is under the [MIT license](LICENSE), and the fonts come from Google Fonts, so the repository bundles no font files.

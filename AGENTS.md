@@ -1,13 +1,3 @@
----
-title: AGENTS
-aliases: AGENTS
-linter-yaml-title-alias: AGENTS
-date created: Tuesday, September 15th 2026, 7:05:34 pm
-date modified: Wednesday, October 14th 2026, 3:27:48 am
----
-
-<!-- @format -->
-
 ## Website rules
 
 - Never underline links in any state. Do not imitate underlines with borders, shadows, or background images on text links. Use color and visible focus outlines.
