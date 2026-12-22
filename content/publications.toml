@@ -13,8 +13,10 @@ heading = "Publications"
 
 # Optional display information absent from the citations.
 # New BibTeX entries appear automatically without adding an override.
-[overrides."PKC:AbrDat27"]
+[overrides."EPRINT:AbrDat26"]
 venue = "PKC"
+year = 2027
+note = "To appear"
 
 [overrides."EPRINT:ADDR26"]
 venue = "PKC"
