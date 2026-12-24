@@ -108,7 +108,23 @@
 
 /* Divides preprints from published papers while the search shows both. */
 .publication-list > [data-preprint]:nth-last-child(1 of [data-preprint]:not([hidden])):has(~ .paper:not([hidden])) {
-  border-bottom: 3px dotted var(--accent-interactive);
+  border-bottom: 3px solid transparent;
+  position: relative;
+}
+
+/* The width is a whole number of 6px dot tiles, so no dot is cut off at either end. */
+.publication-list
+  > [data-preprint]:nth-last-child(1 of [data-preprint]:not([hidden])):has(~ .paper:not([hidden]))::after {
+  background: radial-gradient(circle closest-side, var(--accent-interactive) 85%, transparent) 0 0 / 6px 3px repeat-x;
+  border-radius: 0;
+  bottom: -3px;
+  content: "";
+  height: 3px;
+  left: 0;
+  margin-inline: auto;
+  position: absolute;
+  right: 0;
+  width: round(down, 100%, 6px);
 }
 
 .citation-toolbar {

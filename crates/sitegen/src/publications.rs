@@ -188,9 +188,16 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
             },
         ));
     }
-    // Preprints come first, then published papers, each with the newest year first.
-    // Stable sorting retains BibTeX order among papers displayed in the same year.
-    records.sort_by_key(|(year, paper)| (!paper.preprint, Reverse(*year)));
+    // Preprints come first, then published papers. In each group the newest year comes
+    // first, and the later ePrint number comes first within a year. Stable sorting
+    // retains BibTeX order among the remaining ties.
+    records.sort_by_key(|(year, paper)| {
+        (
+            !paper.preprint,
+            Reverse(*year),
+            Reverse(eprint_number(&paper.links)),
+        )
+    });
     Ok(Publications {
         heading: config.heading.clone(),
         entries: records
@@ -198,6 +205,14 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
             .map(|(_, publication)| publication)
             .collect(),
     })
+}
+
+/// The year and number of the paper's ePrint link, which order papers by posting.
+fn eprint_number(links: &[Link]) -> Option<(u16, u32)> {
+    let link = links.iter().find(|link| link.label == "ePrint")?;
+    let (_, id) = link.url.split_once("://eprint.iacr.org/")?;
+    let (year, number) = id.trim_end_matches(".pdf").split_once('/')?;
+    Some((year.parse().ok()?, number.parse().ok()?))
 }
 
 fn field(entry: &Entry, name: &str) -> Option<String> {
@@ -379,6 +394,34 @@ mod tests {
         );
         assert!(render_card(&result.entries[0]).contains("data-preprint"));
         assert!(!render_card(&result.entries[2]).contains("data-preprint"));
+    }
+
+    #[test]
+    fn later_eprint_numbers_come_first_within_a_year_in_both_groups() {
+        let paper = |key: &str, number: u32| {
+            NEWER
+                .replace("newer", key)
+                .replace("A new paper", key)
+                .replace("2026/2227", &format!("2026/{number}"))
+        };
+        let source = [
+            paper("early", 987),
+            paper("late", 3554),
+            paper("early-pkc", 2367),
+            paper("late-pkc", 3457),
+        ]
+        .join("\n");
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.early-pkc]\nvenue = 'PKC'\n[overrides.late-pkc]\nvenue = 'PKC'",
+        )
+        .unwrap();
+        let result = from_bibtex(&source, &config).unwrap();
+        let order: Vec<_> = result
+            .entries
+            .iter()
+            .map(|paper| paper.title.as_str())
+            .collect();
+        assert_eq!(order, ["late", "early", "late-pkc", "early-pkc"]);
     }
 
     #[test]
