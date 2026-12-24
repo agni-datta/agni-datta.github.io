@@ -1,32 +1,62 @@
+/* Nord, https://www.nordtheme.com. Every rule takes its colors from these tokens. */
 :root {
+  /* Polar Night */
+  --nord0: #2e3440;
+  --nord1: #3b4252;
+  --nord2: #434c5e;
+  --nord3: #4c566a;
+  /* Snow Storm */
+  --nord4: #d8dee9;
+  --nord5: #e5e9f0;
+  --nord6: #eceff4;
+  /* Frost */
+  --nord7: #8fbcbb;
+  --nord8: #88c0d0;
+  --nord9: #81a1c1;
+  --nord10: #5e81ac;
+  /* Aurora */
+  --nord11: #bf616a;
+  --nord12: #d08770;
+  --nord13: #ebcb8b;
+  --nord14: #a3be8c;
+  --nord15: #b48ead;
+  /* Polar Night darkened for the page and panels in dark mode */
+  --night: #20252f;
+  --night-panel: #272d38;
+  /* Nord10, nord11 and nord4 darkened, so that links, red and lines read clearly in light mode */
+  --deep-blue: #375d8c;
+  --deep-red: #9a3e47;
+  --deep-line: #adbad1;
+
   color-scheme: light;
-  /* Nord Snow Storm with deeper Nord Frost accents for legibility. */
-  --paper: #eceff4;
-  --paper-soft: #e5e9f0;
-  --panel-bg: #f6f8fb;
-  --ink: #2e3440;
-  --body-text: #434c5e;
-  --muted: #5b6374;
-  --rule: #c2cad6;
-  --accent-primary: #304e70;
-  --accent-interactive: #335674;
-  --link: #2d4d70;
-  --heading-primary: #253e5e;
-  --heading-secondary: #365777;
-  --heading-tertiary: #49637e;
-  /* BibTeX highlighting in darker Nord hues, each at least 5:1 on the panel. */
-  --syntax-type: #3d5f86;
-  --syntax-key: #9a4f2d;
-  --syntax-field: #2b6577;
-  --syntax-value: #4f6b35;
-  --syntax-number: #7a4c72;
-  --syntax-punct: #5b6374;
-  --max: 1100px;
-  --text-section: 0.72rem;
-  --tracking-section: 0.17em;
-  --text-label: 0.75rem;
-  --text-meta: 0.875rem;
-  --text-body: 1rem;
+  --paper: var(--nord6);
+  --paper-soft: var(--nord4);
+  --panel-bg: var(--nord5);
+  --ink: var(--night);
+  --body-text: var(--nord0);
+  --muted: var(--nord1);
+  --rule: var(--deep-line);
+  --accent-primary: var(--deep-blue);
+  --link: var(--deep-blue);
+  --link-hover: var(--night);
+  --heading-secondary: var(--nord0);
+  --heading-tertiary: var(--nord1);
+  /* Most Aurora shades are too pale on Snow Storm, so BibTeX uses Frost, Polar Night and red. */
+  --syntax-type: var(--deep-blue);
+  --syntax-key: var(--deep-red);
+  --syntax-field: var(--deep-blue);
+  --syntax-value: var(--nord0);
+  --syntax-number: var(--nord0);
+  --syntax-punct: var(--nord1);
+  --gutter: 1rem;
+  --page-width: min(800px, calc(100% - 2 * var(--gutter)));
+  /* The only text sizes, in points as in an 11pt LaTeX document (1rem is 12pt):
+     the name, the rest of the header, entry titles, all other text with the headings, and BibTeX source. */
+  --text-name: calc(22rem / 12);
+  --text-lead: calc(13rem / 12);
+  --text-title: 1rem;
+  --text-body: calc(11rem / 12);
+  --text-code: 0.75rem;
   --leading-tight: 1.45;
   --leading-body: 1.7;
   --space-2xs: 0.25rem;
@@ -35,32 +65,30 @@
   --space-md: 1rem;
   --space-lg: 1.25rem;
   --corner-radius: 2.5pt;
-  --sans: "Albert Sans", sans-serif;
-  --mono: "Space Mono", monospace;
+  --sans: "LM Sans", sans-serif;
+  --math: "LM Math", math;
+  --mono: "PT Mono", monospace;
 }
 
 html[data-theme="dark"],
 html[data-theme="pending"] {
   color-scheme: dark;
-  /* Darkened Nord Polar Night. */
-  --paper: #20252f;
-  --paper-soft: #2e3440;
-  --panel-bg: #272d38;
-  --ink: #eceff4;
-  --body-text: #d8dee9;
-  --muted: #a5afc1;
-  --rule: #434c5e;
-  --accent-primary: #81a1c1;
-  --accent-interactive: #88c0d0;
-  --link: #88c0d0;
-  --heading-primary: #b9cadd;
-  --heading-secondary: #9eb5cf;
-  --heading-tertiary: #8aa0b9;
-  /* BibTeX highlighting in Nord Frost and Aurora. */
-  --syntax-type: #81a1c1;
-  --syntax-key: #d08770;
-  --syntax-field: #88c0d0;
-  --syntax-value: #a3be8c;
-  --syntax-number: #b48ead;
-  --syntax-punct: #a5afc1;
+  --paper: var(--night);
+  --paper-soft: var(--nord0);
+  --panel-bg: var(--night-panel);
+  --ink: var(--nord6);
+  --body-text: var(--nord4);
+  --muted: var(--nord4);
+  --rule: var(--nord2);
+  --accent-primary: var(--nord9);
+  --link: var(--nord8);
+  --link-hover: var(--nord7);
+  --heading-secondary: var(--nord8);
+  --heading-tertiary: var(--nord9);
+  --syntax-type: var(--nord9);
+  --syntax-key: var(--nord12);
+  --syntax-field: var(--nord8);
+  --syntax-value: var(--nord14);
+  --syntax-number: var(--nord15);
+  --syntax-punct: var(--nord4);
 }

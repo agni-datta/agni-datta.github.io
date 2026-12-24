@@ -3,6 +3,7 @@
 use crate::publications::{self, Publications};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
 use std::fs;
 use std::path::Path;
 
@@ -90,10 +91,17 @@ struct ServiceEntry {
 #[serde(deny_unknown_fields)]
 struct TalkEntry {
     title: String,
-    venue: String,
-    venue_url: Option<String>,
-    date: String,
+    venues: Vec<TalkVenue>,
     links: Vec<Link>,
+}
+
+/// One place and date where a talk was given.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct TalkVenue {
+    name: String,
+    url: Option<String>,
+    date: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -144,6 +152,47 @@ struct Reference {
     institution: Option<String>,
     #[serde(default)]
     instructors: Vec<String>,
+}
+
+impl SiteData {
+    /// Schema.org data that tells search engines whose homepage and papers these are.
+    /// The contact address stays out, since the page shows it only in encoded form.
+    pub(crate) fn structured_data(&self) -> Value {
+        let base = self.site.base_url.trim_end_matches('/');
+        let person_id = format!("{base}/#person");
+        let mut person = json!({
+            "@type": "Person",
+            "@id": person_id,
+            "name": self.profile.name,
+            "url": format!("{base}/"),
+            "jobTitle": self.profile.role,
+            "affiliation": {
+                "@type": "CollegeOrUniversity",
+                "name": self.profile.affiliation,
+            },
+            "sameAs": self.profile.links.iter().map(|link| &link.url).collect::<Vec<_>>(),
+        });
+        if let Some(url) = &self.profile.affiliation_url {
+            person["affiliation"]["url"] = json!(url);
+        }
+        if let Some(photo) = &self.profile.photo_path {
+            person["image"] = json!(format!("{base}{photo}"));
+        }
+        let page = json!({
+            "@type": "ProfilePage",
+            "@id": format!("{base}/"),
+            "url": format!("{base}/"),
+            "name": self.site.title,
+            "description": self.site.description,
+            "mainEntity": { "@id": person_id },
+        });
+        let mut graph = vec![page, person];
+        graph.extend(
+            self.publications
+                .structured_data(&self.profile.name, &person_id),
+        );
+        json!({ "@context": "https://schema.org", "@graph": graph })
+    }
 }
 
 pub(crate) fn load(root: &Path) -> Result<SiteData> {

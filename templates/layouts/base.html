@@ -17,15 +17,12 @@
     <meta property="og:image:alt" content="{{ data.profile.photo_alt }}">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" href="/assets/img/favicon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,100..900;1,100..900&amp;family=Space+Mono:wght@400&amp;display=swap"
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    >
+    <link rel="preload" href="/assets/fonts/lm-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/lm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/site.css?v={{ build.cache_key }}">
+    {% if structured_data is defined %}<script type="application/ld+json">
+    {{ structured_data | safe }}
+    </script>{% endif %}
     <noscript>
       <style>
       html[data-theme="pending"] body {

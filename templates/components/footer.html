@@ -2,5 +2,9 @@
   <span><span class="footer-mark">©</span> {{ build.year }} {{ data.profile.name }}</span>
   <span class="footer-updated">Last updated <time datetime="{{ build.updated.iso }}"
     >{{ build.updated.label }}</time></span>
-  <a href="/privacy/">Privacy Note</a>
+  <span class="footer-links">
+    <a href="/privacy/">Privacy Note</a>
+    <span aria-hidden="true">·</span>
+    {% include "components/theme-toggle.html" %}
+  </span>
 </footer>

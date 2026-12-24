@@ -16,12 +16,13 @@
 
 .entry h3 {
   color: var(--ink);
+  font-size: var(--text-title);
+  font-weight: 400;
   margin-bottom: var(--space-2xs);
 }
 
 .entry-actions {
   display: flow-root;
-  margin-top: 0.65rem;
 }
 
 .entry-links {
@@ -29,14 +30,13 @@
   display: flex;
   flex-wrap: wrap;
   float: left;
-  gap: var(--space-xs);
-  margin-right: var(--space-md);
+  gap: var(--space-sm);
+  margin-right: var(--space-sm);
   min-height: 44px;
 }
 
 :is(.authors, .meta, .links) {
   color: var(--muted);
-  font-size: var(--text-meta);
   line-height: var(--leading-tight);
   margin: 0.45rem 0 0;
 }

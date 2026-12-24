@@ -207,7 +207,7 @@ title = "Coding Theory"
 
 [[groups.topics.items]]
 title = "Roth — Introduction to Coding Theory"
-url = "https://www.cs.technion.ac.il/~ronny/Papers/book.pdf"
+url = "https://doi.org/10.1017/CBO9780511808968"
 note = "Rigorous graduate introduction to algebraic coding theory."
 
 [[groups.topics.items]]
@@ -483,14 +483,145 @@ note = "Bibliography database for CS."
 title = "Open Access"
 
 [[groups.topics.items]]
+title = "LIPIcs"
+url = "https://www.dagstuhl.de/en/publications/lipics"
+note = "Open-access conference proceedings in informatics."
+
+[[groups]]
+category = "Journals"
+
+[[groups.topics]]
+title = "General TCS"
+
+[[groups.topics.items]]
+title = "Journal of the ACM"
+url = "https://dl.acm.org/journal/jacm"
+note = "Flagship journal of computer science."
+
+[[groups.topics.items]]
+title = "SIAM Journal on Computing"
+url = "https://epubs.siam.org/journal/smjcat"
+note = "Flagship TCS journal, with special issues for STOC and FOCS."
+
+[[groups.topics.items]]
+title = "TheoretiCS"
+url = "https://theoretics.episciences.org/"
+note = "Diamond open-access journal for all of TCS."
+
+[[groups.topics.items]]
 title = "Theory of Computing"
 url = "https://theoryofcomputing.org/"
 note = "Diamond open-access TCS journal."
 
 [[groups.topics.items]]
-title = "LIPIcs"
-url = "https://www.dagstuhl.de/en/publications/lipics"
-note = "Open-access conference proceedings in informatics."
+title = "Journal of Computer and System Sciences"
+url = "https://www.sciencedirect.com/journal/journal-of-computer-and-system-sciences"
+note = "Broad TCS journal."
+
+[[groups.topics.items]]
+title = "Information and Computation"
+url = "https://www.sciencedirect.com/journal/information-and-computation"
+note = "Broad TCS journal."
+
+[[groups.topics.items]]
+title = "Theoretical Computer Science"
+url = "https://www.sciencedirect.com/journal/theoretical-computer-science"
+note = "Broad TCS journal."
+
+[[groups.topics]]
+title = "Complexity"
+
+[[groups.topics.items]]
+title = "Computational Complexity"
+url = "https://link.springer.com/journal/37"
+note = "Complexity theory."
+
+[[groups.topics.items]]
+title = "ACM Transactions on Computation Theory"
+url = "https://dl.acm.org/journal/toct"
+note = "Complexity theory and models of computation."
+
+[[groups.topics]]
+title = "Algorithms and Combinatorics"
+
+[[groups.topics.items]]
+title = "ACM Transactions on Algorithms"
+url = "https://dl.acm.org/journal/talg"
+note = "Algorithms and data structures."
+
+[[groups.topics.items]]
+title = "Algorithmica"
+url = "https://link.springer.com/journal/453"
+note = "Algorithms and data structures."
+
+[[groups.topics.items]]
+title = "Random Structures & Algorithms"
+url = "https://onlinelibrary.wiley.com/journal/10982418"
+note = "Probabilistic combinatorics and randomized algorithms."
+
+[[groups.topics.items]]
+title = "Combinatorica"
+url = "https://link.springer.com/journal/493"
+note = "Combinatorics and its links to TCS."
+
+[[groups.topics.items]]
+title = "Combinatorics, Probability and Computing"
+url = "https://www.cambridge.org/core/journals/combinatorics-probability-and-computing"
+note = "Combinatorics, probability, and theoretical computer science."
+
+[[groups.topics]]
+title = "Cryptography"
+
+[[groups.topics.items]]
+title = "Journal of Cryptology"
+url = "https://link.springer.com/journal/145"
+note = "Flagship cryptography journal, published by the IACR."
+
+[[groups.topics.items]]
+title = "IACR Communications in Cryptology"
+url = "https://cic.iacr.org/"
+note = "Diamond open-access cryptography journal."
+
+[[groups.topics.items]]
+title = "Designs, Codes and Cryptography"
+url = "https://link.springer.com/journal/10623"
+note = "Design theory, coding theory, and cryptography."
+
+[[groups.topics]]
+title = "Logic"
+
+[[groups.topics.items]]
+title = "Logical Methods in Computer Science"
+url = "https://lmcs.episciences.org/"
+note = "Diamond open-access journal for logic in computer science."
+
+[[groups.topics.items]]
+title = "ACM Transactions on Computational Logic"
+url = "https://dl.acm.org/journal/tocl"
+note = "Logic in computer science."
+
+[[groups.topics.items]]
+title = "The Journal of Symbolic Logic"
+url = "https://www.cambridge.org/core/journals/journal-of-symbolic-logic"
+note = "Mathematical logic."
+
+[[groups.topics.items]]
+title = "Annals of Pure and Applied Logic"
+url = "https://www.sciencedirect.com/journal/annals-of-pure-and-applied-logic"
+note = "Mathematical logic and its applications."
+
+[[groups.topics]]
+title = "Information and Quantum Computation"
+
+[[groups.topics.items]]
+title = "IEEE Transactions on Information Theory"
+url = "https://www.itsoc.org/it-trans"
+note = "Information theory and coding theory."
+
+[[groups.topics.items]]
+title = "Quantum"
+url = "https://quantum-journal.org/"
+note = "Open-access journal for quantum science."
 
 [[groups]]
 category = "Conferences"
@@ -582,7 +713,7 @@ title = "Logic"
 
 [[groups.topics.items]]
 title = "LICS"
-url = "https://lics.sigpl.org/"
+url = "https://lics.siglog.org/"
 note = "Logic in computer science."
 
 [[groups]]
@@ -631,7 +762,7 @@ note = "Aggregates posts from TCS blogs."
 
 [[groups.topics.items]]
 title = "TCS+"
-url = "https://www.tcsplus.org/"
+url = "https://sites.google.com/view/tcsplus/"
 note = "Online seminar series with recorded talks."
 
 [[groups.topics.items]]

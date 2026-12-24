@@ -1,0 +1,10 @@
+The Latin Modern fonts by B. Jackowski and J. M. Nowacki (on behalf of the TeX
+users groups) are under the GUST Font License in GUST-FONT-LICENSE.txt, and
+PT Mono by ParaType is under the license in PT-FONT-LICENSE.txt. The sources
+are the font files of TeX Live 2026.
+
+lm-sans-regular.woff2   lmsans10-regular.otf, compressed as WOFF2
+lm-sans-bold.woff2      lmsans10-bold.otf, compressed as WOFF2
+lm-math.woff2           latinmodern-math.otf, reduced with hb-subset to ASCII and
+                        common operators, then compressed as WOFF2
+pt-mono-regular.woff2   PTM55F.ttf, compressed as WOFF2 without other changes

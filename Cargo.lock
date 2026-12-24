@@ -837,6 +837,7 @@ dependencies = [
  "biblatex",
  "pulldown-cmark",
  "serde",
+ "serde_json",
  "tera",
  "thiserror",
  "toml",

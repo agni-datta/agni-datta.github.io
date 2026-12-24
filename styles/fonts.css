@@ -1,0 +1,27 @@
+/* Latin Modern Sans for text, Latin Modern Math for formulas, and PT Mono for BibTeX and code; see static/assets/fonts/MANIFEST.txt. */
+@font-face {
+  font-display: swap;
+  font-family: "LM Sans";
+  font-weight: 400;
+  src: url("/assets/fonts/lm-sans-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "LM Sans";
+  font-weight: 700;
+  src: url("/assets/fonts/lm-sans-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "PT Mono";
+  src: url("/assets/fonts/pt-mono-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "LM Math";
+  font-weight: 100 900;
+  src: url("/assets/fonts/lm-math.woff2") format("woff2");
+}

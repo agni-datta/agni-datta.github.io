@@ -7,6 +7,7 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use biblatex::{ChunksExt, Entry, EntryType};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use std::{cmp::Reverse, collections::BTreeMap, fs, path::Path};
 
 #[derive(Debug, Deserialize)]
@@ -54,6 +55,47 @@ struct Citation {
     version: String,
     /// The original entry, split into highlighted tokens that join back to the exact text.
     tokens: Vec<bibliography::Token>,
+}
+
+impl Publications {
+    /// One schema.org article per paper, linking the owner's name to their own record.
+    pub(crate) fn structured_data(&self, owner: &str, owner_id: &str) -> Vec<Value> {
+        self.entries
+            .iter()
+            .map(|paper| {
+                let authors: Vec<_> = paper
+                    .authors
+                    .iter()
+                    .map(|author| match &author.url {
+                        _ if author.name == owner => json!({ "@id": owner_id }),
+                        Some(url) => json!({ "@type": "Person", "name": author.name, "url": url }),
+                        None => json!({ "@type": "Person", "name": author.name }),
+                    })
+                    .collect();
+                let mut article = json!({
+                    "@type": "ScholarlyArticle",
+                    "name": paper.title,
+                    "headline": paper.title,
+                    "author": authors,
+                    "datePublished": paper.year,
+                });
+                if paper.preprint {
+                    article["creativeWorkStatus"] = json!("Preprint");
+                } else {
+                    article["isPartOf"] =
+                        json!({ "@type": "PublicationVolume", "name": paper.status });
+                }
+                if let Some((first, rest)) = paper.links.split_first() {
+                    article["url"] = json!(first.url);
+                    if !rest.is_empty() {
+                        article["sameAs"] =
+                            json!(rest.iter().map(|link| &link.url).collect::<Vec<_>>());
+                    }
+                }
+                article
+            })
+            .collect()
+    }
 }
 
 pub(crate) fn load(root: &Path) -> Result<Publications> {
@@ -422,6 +464,30 @@ mod tests {
             .map(|paper| paper.title.as_str())
             .collect();
         assert_eq!(order, ["late", "early", "late-pkc", "early-pkc"]);
+    }
+
+    #[test]
+    fn structured_data_describes_each_paper_and_its_owner() {
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\n[author_links]\n'Agni Datta' = '/'\n[overrides.older]\nvenue = 'ASIACRYPT'\narxiv = 'https://arxiv.org/abs/2610.07351'",
+        )
+        .unwrap();
+        let papers = from_bibtex(&format!("{OLDER}\n{NEWER}"), &config)
+            .unwrap()
+            .structured_data("Agni Datta", "https://example.test/#person");
+        assert_eq!(papers.len(), 2);
+        assert_eq!(papers[0]["name"], "A new paper");
+        assert_eq!(papers[0]["creativeWorkStatus"], "Preprint");
+        assert_eq!(papers[0]["url"], "https://eprint.iacr.org/2026/2227");
+        assert_eq!(
+            papers[0]["author"][0]["@id"],
+            "https://example.test/#person"
+        );
+        assert!(papers[0].get("isPartOf").is_none());
+        assert_eq!(papers[1]["author"][0]["name"], "Matteo Campanelli");
+        assert_eq!(papers[1]["isPartOf"]["name"], "ASIACRYPT");
+        assert_eq!(papers[1]["sameAs"][0], "https://arxiv.org/abs/2610.07351");
+        assert!(papers[1].get("creativeWorkStatus").is_none());
     }
 
     #[test]

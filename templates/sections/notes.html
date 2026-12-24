@@ -3,5 +3,7 @@
     <h2 id="notes-heading" class="section-title">Expository notes</h2>
   </summary>
   <p class="section-description description">{{ data.notes.intro }}</p>
-  {% for note in data.notes.entries %} {% include "components/note.html" %} {% endfor %}
+  {% for note in data.notes.entries %} {% include "components/note.html" %} {% else %}
+  <p class="description">To be added soon.</p>
+  {% endfor %}
 </details>

@@ -11,21 +11,7 @@ impl App {
     }
 
     fn apply_theme(&self, theme: Theme) -> Result<(), JsValue> {
-        self.root.set_attribute("data-theme", theme.as_str())?;
-        if let Some(button) = self.document.query_selector("[data-theme-toggle]")? {
-            let label = format!("Switch to {} theme", theme.toggled().as_str());
-            button.set_attribute("aria-label", &label)?;
-            button.set_attribute("title", &label)?;
-            button.set_attribute(
-                "aria-pressed",
-                if theme == Theme::Dark {
-                    "true"
-                } else {
-                    "false"
-                },
-            )?;
-        }
-        Ok(())
+        self.root.set_attribute("data-theme", theme.as_str())
     }
 
     pub(super) fn toggle_theme(&self) -> Result<(), JsValue> {

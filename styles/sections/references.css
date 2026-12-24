@@ -20,6 +20,8 @@
 
 .reference-category-heading h3 {
   color: var(--heading-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .reference-subtopic-list {
@@ -27,8 +29,8 @@
   gap: var(--space-xs);
 }
 
-.reference-subtopic {
-  margin-top: 0;
+.reference-subtopic[open]:not(:last-child) {
+  margin-bottom: var(--space-md);
 }
 
 .reference-subtopic .section-head {
@@ -38,12 +40,11 @@
 
 .reference-subtopic .section-head h4 {
   color: var(--heading-tertiary);
+  font-weight: 400;
 }
 
 .reference-item-meta {
   color: var(--muted);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
   line-height: var(--leading-tight);
   margin: 0;
 }
@@ -68,11 +69,6 @@
 }
 
 .reference-title {
-  font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 400;
   line-height: var(--leading-tight);
-}
-
-.reference-title a {
-  color: var(--accent-interactive);
 }

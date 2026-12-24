@@ -1,57 +1,30 @@
-:where(.theme-toggle, .profile-links a) {
-  align-items: center;
+/* Buttons that look like links. */
+.text-button {
   background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  display: inline-flex;
-  flex: 0 0 44px;
-  height: 44px;
-  justify-content: center;
-  padding: 0;
-  width: 44px;
-}
-
-.theme-toggle {
-  color: var(--muted);
+  border: 0;
+  color: var(--link);
   cursor: pointer;
   font: inherit;
-  line-height: 1;
+  padding: 0;
   touch-action: manipulation;
-  user-select: none;
 }
 
-:is(.theme-toggle, .profile-links a):hover {
-  background: var(--paper-soft);
-  border-color: var(--accent-primary);
-  color: var(--ink);
+.text-button:hover {
+  color: var(--link-hover);
 }
 
-.theme-toggle:active {
-  transform: scale(0.96);
-}
-
-.theme-toggle svg {
-  height: 1.1rem;
-  width: 1.1rem;
-}
-
-.theme-toggle [data-icon="moon"],
-html[data-theme="light"] .theme-toggle [data-icon="sun"] {
+/* The theme switch names the theme that it switches to. */
+.theme-toggle [data-switch-to="dark"],
+html[data-theme="light"] .theme-toggle [data-switch-to="light"] {
   display: none;
 }
 
-html[data-theme="light"] .theme-toggle [data-icon="moon"] {
-  display: block;
+html[data-theme="light"] .theme-toggle [data-switch-to="dark"] {
+  display: inline;
 }
 
 .action-link {
   align-items: center;
-  color: var(--accent-interactive);
   display: inline-flex;
-  font-size: 0.65rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
   padding-block: 0.25rem;
-  text-transform: uppercase;
 }

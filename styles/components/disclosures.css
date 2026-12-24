@@ -1,6 +1,6 @@
 .disclosure > summary {
   align-items: center;
-  color: var(--accent-interactive);
+  color: var(--link);
   cursor: pointer;
   list-style: none;
   min-height: 44px;
@@ -9,7 +9,7 @@
 .inline-disclosure > summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.35rem;
   width: fit-content;
 }
 
@@ -20,9 +20,8 @@
 .disclosure > summary::after {
   content: "+";
   flex: 0 0 auto;
-  font-size: 1rem;
-  text-align: center;
-  width: 1rem;
+  /* The sign is as tall as a lowercase letter; at full size it towers over the label. */
+  font-size: 0.75em;
 }
 
 .disclosure[open] > summary::after {
@@ -30,14 +29,7 @@
 }
 
 .inline-disclosure > summary:hover {
-  color: var(--accent-primary);
-}
-
-.disclosure-label {
-  font-size: 0.65rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--link-hover);
 }
 
 .disclosure-body {

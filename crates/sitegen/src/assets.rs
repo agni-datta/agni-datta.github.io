@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 /// Ordered CSS sources, shared by bundling, asset fingerprints, and audits.
 pub const STYLE_MODULES: &[&str] = &[
     "tokens.css",
+    "fonts.css",
     "foundation.css",
     "layout.css",
     "components/chrome.css",

@@ -1,8 +1,3 @@
-.links a {
-  color: var(--accent-interactive);
-  font-weight: 700;
-}
-
 .talk-list {
   display: grid;
   gap: 1.1rem;
@@ -24,7 +19,6 @@
 }
 
 .talk-title {
-  font-size: var(--text-body);
-  font-weight: 650;
+  font-size: var(--text-title);
   line-height: var(--leading-tight);
 }

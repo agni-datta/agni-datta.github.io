@@ -5,11 +5,12 @@
   <ol class="talk-list">
     {% for talk in data.talks.entries %}
     <li>
-      <span class="talk-title">{{ talk.title }}</span>
+      <span class="talk-title">{{ talk.title | math | safe }}</span>
+      {% for venue in talk.venues %}
       <span class="meta"
-      >{% if talk.venue_url and talk.venue_url != "" %}<a href="{{ talk.venue_url }}">{{ talk.venue }}</a>{% else %}{{
-        talk.venue }}{% endif %} · {{ talk.date }}</span>
-      {% if talk.links | length > 0 %}<span class="links"
+      >{% if venue.url %}<a href="{{ venue.url }}">{{ venue.name }}</a>{% else %}{{ venue.name }}{% endif %} · {{
+        venue.date }}</span>
+      {% endfor %} {% if talk.links | length > 0 %}<span class="links"
       >{% for link in talk.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% if not loop.last %} · {% endif %}{%
         endfor %}</span>{% endif %}
     </li>

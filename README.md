@@ -48,17 +48,17 @@ Run `cargo site check` before every push, since the deployment runs the same che
 | `content/`              | One typed TOML file per section                                                                                             |
 | `templates/`            | The page shell (`layouts/`), the pages (`pages/`), one template per section (`sections/`) and shared pieces (`components/`) |
 | `styles/`               | Tokens, foundation and layout rules, then shared components, one file per section and the responsive rules                  |
-| `static/assets/`        | Images, PDFs and the shared bibliography                                                                                    |
+| `static/assets/`        | Images, fonts and the shared bibliography                                                                                   |
 | `crates/sitegen/`       | The generator, with content, rendering, assets, BibTeX parsing and the publication cards                                    |
 | `crates/webapp/`        | The browser runtime for the theme, search, sections, contact and citations                                                  |
 | `crates/browser-tests/` | Optional WebDriver tests                                                                                                    |
 | `xtask/`                | The build, check, serve and audit commands                                                                                  |
 
-The bundle order of the CSS lives in `sitegen::STYLE_MODULES` in `crates/sitegen/src/assets.rs`, and the audits reject any stylesheet that the list leaves out. Likewise, the `PAGES` list in `render.rs` defines the routes, the canonical URLs and the sitemap. Everything that a visitor folds or expands uses native browser disclosures, so the page still works without the runtime, and the build generates the Wasm loader, so the repository has no handwritten JavaScript.
+The bundle order of the CSS lives in `sitegen::STYLE_MODULES` in `crates/sitegen/src/assets.rs`, and the audits reject any stylesheet that the list leaves out. Likewise, the `PAGES` list in `render.rs` defines the routes, the canonical URLs and the sitemap. The homepage also carries a JSON-LD block for search engines, which the generator builds from the profile and the publication list and which leaves out the contact address. Everything that a visitor folds or expands uses native browser disclosures, so the page still works without the runtime, and the build generates the Wasm loader, so the repository has no handwritten JavaScript.
 
 ## Privacy
 
-The site has no analytics and no backend, and the only thing that its code stores is a `theme` cookie after a visitor switches themes (first-party, one year, `SameSite=Lax`). Google Fonts serves the two typefaces (Albert Sans and Space Mono), so loading them shares the visitor's IP address with Google. Cloudflare, which handles the domain, adds its own bot check and error reporting outside this repository, and GitHub Pages keeps its own logs, which the [Privacy Note](https://agnidatta.com/privacy/) explains. When you change any of those services in their dashboards, update the Privacy Note to match.
+The site has no analytics and no backend, and the only thing that its code stores is a `theme` cookie after a visitor switches themes (first-party, one year, `SameSite=Lax`). The site serves its fonts itself, so a page loads nothing from other sites. Cloudflare, which handles the domain, adds its own bot check and error reporting outside this repository, and GitHub Pages keeps its own logs, which the [Privacy Note](https://agnidatta.com/privacy/) explains. When you change any of those services in their dashboards, update the Privacy Note to match.
 
 ## Deployment
 
@@ -66,4 +66,4 @@ A push to `main` starts the GitHub Pages workflow, which checks the site and pub
 
 ## License
 
-The site code is under the [MIT license](LICENSE), and the fonts come from Google Fonts, so the repository bundles no font files.
+The site code is under the [MIT license](LICENSE), while the fonts in `static/assets/fonts/` keep their own licenses (the GUST Font License for Latin Modern and the ParaType license for PT Mono), whose texts sit next to them with the list of fonts.

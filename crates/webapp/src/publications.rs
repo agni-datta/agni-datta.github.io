@@ -23,10 +23,22 @@ impl Query {
 fn normalize(text: &str) -> String {
     text.to_lowercase()
         .chars()
-        .map(|character| match character {
-            '‐' | '‑' | '‒' | '–' | '—' => '-',
-            '‘' | '’' => '\'',
-            _ => character,
+        .filter_map(|character| match character {
+            '‐' | '‑' | '‒' | '–' | '—' => Some('-'),
+            '‘' | '’' => Some('\''),
+            // "AC⁰", "AC0" and "AC^0" all find the same paper.
+            '^' | '_' => None,
+            '⁰' | '₀' => Some('0'),
+            '¹' | '₁' => Some('1'),
+            '²' | '₂' => Some('2'),
+            '³' | '₃' => Some('3'),
+            '⁴' | '₄' => Some('4'),
+            '⁵' | '₅' => Some('5'),
+            '⁶' | '₆' => Some('6'),
+            '⁷' | '₇' => Some('7'),
+            '⁸' | '₈' => Some('8'),
+            '⁹' | '₉' => Some('9'),
+            _ => Some(character),
         })
         .collect()
 }
@@ -50,6 +62,15 @@ mod tests {
         assert!(Query::new("Asiacrypt datta").matches(PAPER));
         assert!(!Query::new("rational yogev").matches(PAPER));
         assert!(!Query::new("eurocrypt").matches(PAPER));
+    }
+
+    #[test]
+    fn superscripts_and_subscripts_match_plain_digits() {
+        let title = "Public-Key Cryptography in AC⁰ and QMA₁";
+        for query in ["AC0", "ac^0", "AC⁰", "qma1", "QMA_1"] {
+            assert!(Query::new(query).matches(title), "{query}");
+        }
+        assert!(!Query::new("AC1").matches(title));
     }
 
     #[test]

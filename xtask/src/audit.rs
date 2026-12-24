@@ -108,6 +108,15 @@ fn audit_styles(root: &Path) -> Result<()> {
             {
                 bail!("link underlines are forbidden in {}", path.display());
             }
+            if let Some((_, value)) = declaration.split_once(':')
+                && !uses_only_palette(value)
+            {
+                bail!(
+                    "color outside the palette in {}: {}",
+                    path.display(),
+                    value.trim()
+                );
+            }
         }
         for remote in [
             "@import",
@@ -157,8 +166,13 @@ fn audit_html(public: &Path) -> Result<()> {
                 bail!("inline event attribute in {}", path.display());
             }
         }
-        let scripts: Vec<_> = html.match_indices("<script").collect();
-        if scripts.len() != 1
+        // Browsers never run the JSON-LD block; the homepage has one for search engines.
+        let data_blocks = html
+            .matches("<script type=\"application/ld+json\">")
+            .count();
+        let scripts = html.matches("<script").count();
+        if data_blocks > 1
+            || scripts - data_blocks != 1
             || !html.contains("<script type=\"module\" src=\"/assets/wasm/bootstrap.js?v=")
         {
             bail!("unexpected script entry point in {}", path.display());
@@ -177,30 +191,40 @@ fn audit_html(public: &Path) -> Result<()> {
             }
         }
         for tag in html.split('<').filter(|tag| tag.starts_with("link ")) {
-            if !tag.contains("rel=\"canonical\"") {
-                let rel = attribute_values(tag, "rel=\"");
-                let rel = rel.first().map(String::as_str).unwrap_or_default();
-                for href in attribute_values(tag.split('>').next().unwrap_or_default(), "href=\"") {
-                    if !allowed_link_resource(rel, &href) {
-                        bail!("unapproved stylesheet or preconnect in {}", path.display());
-                    }
-                }
+            if !tag.contains("rel=\"canonical\"") && !loads_only_local_files(tag) {
+                bail!("linked files must be served locally in {}", path.display());
             }
         }
     }
     Ok(())
 }
 
-fn allowed_link_resource(rel: &str, href: &str) -> bool {
-    href.starts_with("/assets/")
-        || match rel {
-            "stylesheet" => href.starts_with("https://fonts.googleapis.com/css2?"),
-            "preconnect" => matches!(
-                href,
-                "https://fonts.googleapis.com" | "https://fonts.gstatic.com"
-            ),
-            _ => false,
-        }
+/// The sixteen colors of https://www.nordtheme.com, from nord0 to nord15, and
+/// their darkened shades: two backgrounds for the dark mode, and the blue, red
+/// and line colors of the light mode.
+const PALETTE: [&str; 21] = [
+    "2e3440", "3b4252", "434c5e", "4c566a", "d8dee9", "e5e9f0", "eceff4", "8fbcbb", "88c0d0",
+    "81a1c1", "5e81ac", "bf616a", "d08770", "ebcb8b", "a3be8c", "b48ead", "20252f", "272d38",
+    "375d8c", "9a3e47", "adbad1",
+];
+
+fn uses_only_palette(value: &str) -> bool {
+    let mixes_colors = ["rgb(", "rgba(", "hsl(", "hsla(", "oklch(", "color-mix("]
+        .iter()
+        .any(|function| value.contains(function));
+    !mixes_colors
+        && value.split('#').skip(1).all(|rest| {
+            let end = rest
+                .find(|c: char| !c.is_ascii_hexdigit())
+                .unwrap_or(rest.len());
+            PALETTE.contains(&rest[..end].to_ascii_lowercase().as_str())
+        })
+}
+
+fn loads_only_local_files(link_tag: &str) -> bool {
+    attribute_values(link_tag, "href=\"")
+        .iter()
+        .all(|href| href.starts_with("/assets/"))
 }
 
 fn audit_ids_and_fragments(path: &Path, html: &str) -> Result<()> {
@@ -260,7 +284,7 @@ fn collect_files(
 
 #[cfg(test)]
 mod tests {
-    use super::{allowed_link_resource, audit_browser_privacy, audit_styles};
+    use super::{audit_browser_privacy, audit_styles, loads_only_local_files, uses_only_palette};
     use std::{
         fs,
         path::PathBuf,
@@ -306,27 +330,26 @@ mod tests {
     }
 
     #[test]
-    fn external_resource_exception_is_limited_to_google_fonts() {
-        assert!(allowed_link_resource("stylesheet", "/assets/css/site.css"));
-        assert!(allowed_link_resource(
-            "stylesheet",
-            "https://fonts.googleapis.com/css2?family=Albert+Sans&display=swap"
-        ));
-        for host in ["https://fonts.googleapis.com", "https://fonts.gstatic.com"] {
-            assert!(allowed_link_resource("preconnect", host));
+    fn styles_use_only_the_palette() {
+        assert!(uses_only_palette("var(--nord8)"));
+        assert!(uses_only_palette("1px solid #88C0D0"));
+        for value in ["#fff", "#20252e", "1px solid #88c0d1", "rgb(46 52 64)"] {
+            assert!(!uses_only_palette(value), "accepted {value}");
         }
-        for (rel, href) in [
-            (
-                "stylesheet",
-                "https://fonts.googleapis.com.example.test/css2?x",
-            ),
-            ("stylesheet", "https://example.test/style.css"),
-            ("stylesheet", "http://fonts.googleapis.com/css2?x"),
-            ("stylesheet", "https://fonts.googleapis.com/other?x"),
-            ("preconnect", "https://fonts.gstatic.com.example.test"),
-            ("preload", "https://fonts.googleapis.com/css2?x"),
+    }
+
+    #[test]
+    fn linked_files_must_be_local() {
+        assert!(loads_only_local_files(
+            "link rel=\"stylesheet\" href=\"/assets/css/site.css\""
+        ));
+        for href in [
+            "https://fonts.googleapis.com/css2?family=X",
+            "//example.test/style.css",
+            "http://example.test/font.woff2",
         ] {
-            assert!(!allowed_link_resource(rel, href), "accepted {rel}: {href}");
+            let tag = format!("link rel=\"stylesheet\" href=\"{href}\"");
+            assert!(!loads_only_local_files(&tag), "accepted {href}");
         }
     }
 }

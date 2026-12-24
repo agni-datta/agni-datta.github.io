@@ -17,6 +17,7 @@ heading = "Publications"
 venue = "PKC"
 year = 2027
 note = "To appear"
+arxiv = "https://arxiv.org/abs/2612.38018"
 
 [overrides."EPRINT:ADDR26"]
 venue = "PKC"
@@ -26,8 +27,8 @@ arxiv = "https://arxiv.org/abs/2610.07351"
 
 [overrides."AC:CamDat26"]
 venue = "ASIACRYPT"
-note = "Earlier preprint under a different title"
 eprint = "https://eprint.iacr.org/2024/1645"
 
 [overrides."EPRINT:Datta26"]
 title = "Public-Key Cryptography in AC⁰ against AC⁰ from Circuit Lower Bounds"
+arxiv = "https://arxiv.org/abs/2612.38071"

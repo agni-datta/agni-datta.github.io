@@ -41,6 +41,7 @@ pub(crate) fn load_templates(root: &Path) -> Result<Tera> {
     let mut tera = Tera::new();
     tera.register_filter("markdown", markdown_filter);
     tera.register_filter("inline_markdown", inline_markdown_filter);
+    tera.register_filter("math", math_filter);
     tera.add_raw_templates(sources)?;
     Ok(tera)
 }
@@ -62,10 +63,18 @@ pub(crate) fn render_page(
     let template = format!("pages/{current_route}.html");
     ctx.insert("canonical_path", canonical_path);
     ctx.insert("current_route", current_route);
+    if current_route == "home" {
+        ctx.insert("structured_data", &script_json(&data.structured_data()));
+    }
     let rendered = tera
         .render(&template, &ctx)
         .with_context(|| format!("rendering {template}"))?;
     fs::write(out_path, rendered).with_context(|| format!("writing {}", out_path.display()))
+}
+
+/// JSON for an inline data block, where a raw `<` could close the script element early.
+fn script_json(value: &serde_json::Value) -> String {
+    value.to_string().replace('<', "\\u003c")
 }
 
 pub(crate) fn write_sitemap(public_dir: &Path, base_url: &str) -> Result<()> {
@@ -87,6 +96,51 @@ fn markdown_filter(value: &str, _: Kwargs, _: &State) -> String {
 
 fn inline_markdown_filter(value: &str, _: Kwargs, _: &State) -> String {
     inline_markdown_to_html(value)
+}
+
+fn math_filter(value: &str, _: Kwargs, _: &State) -> String {
+    math_to_html(value)
+}
+
+/// Escapes a plain title and sets words with raised or lowered digits, such as
+/// "AC⁰", as MathML, so that the browser lays them out with the math font.
+fn math_to_html(input: &str) -> String {
+    const SUPERSCRIPTS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+    const SUBSCRIPTS: &str = "₀₁₂₃₄₅₆₇₈₉";
+    let position = |digits: &str, c: char| digits.chars().position(|digit| digit == c);
+    let mut out = String::new();
+    let mut word = String::new();
+    let mut rest = input.chars().peekable();
+    while let Some(c) = rest.next() {
+        let script = [("msup", SUPERSCRIPTS), ("msub", SUBSCRIPTS)]
+            .into_iter()
+            .find_map(|(tag, digits)| Some((tag, digits, position(digits, c)?)));
+        match script {
+            Some((tag, digits, first)) if !word.is_empty() => {
+                let mut number = first.to_string();
+                while let Some(digit) = rest.peek().and_then(|&next| position(digits, next)) {
+                    number.push_str(&digit.to_string());
+                    rest.next();
+                }
+                out.push_str(&format!(
+                    "<math><{tag}><mi mathvariant=\"normal\">{word}</mi><mn>{number}</mn></{tag}></math>"
+                ));
+                word.clear();
+            }
+            _ if c.is_alphanumeric() && script.is_none() => word.push(c),
+            _ => {
+                out.push_str(&word);
+                word.clear();
+                match c {
+                    '&' => out.push_str("&amp;"),
+                    '<' => out.push_str("&lt;"),
+                    '>' => out.push_str("&gt;"),
+                    _ => out.push(c),
+                }
+            }
+        }
+    }
+    out + &word
 }
 
 fn markdown_to_html(input: &str) -> String {
@@ -112,7 +166,31 @@ fn inline_markdown_to_html(input: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::inline_markdown_to_html;
+    use super::{inline_markdown_to_html, math_to_html, script_json};
+
+    #[test]
+    fn raised_and_lowered_digits_become_mathml() {
+        assert_eq!(
+            math_to_html("Hardness of AC⁰"),
+            "Hardness of <math><msup><mi mathvariant=\"normal\">AC</mi><mn>0</mn></msup></math>"
+        );
+        assert_eq!(
+            math_to_html("QMA₁₂-Hard"),
+            "<math><msub><mi mathvariant=\"normal\">QMA</mi><mn>12</mn></msub></math>-Hard"
+        );
+        assert_eq!(math_to_html("P < NP & ⁰"), "P &lt; NP &amp; ⁰");
+    }
+
+    #[test]
+    fn script_json_cannot_close_its_script_element() {
+        let value = serde_json::json!({ "name": "A </script><b>title</b>" });
+        let text = script_json(&value);
+        assert!(!text.contains('<'));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&text).unwrap(),
+            value
+        );
+    }
 
     #[test]
     fn inline_markdown_removes_only_the_wrapper_paragraph() {

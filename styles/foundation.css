@@ -6,7 +6,7 @@
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent-interactive) 34%, transparent);
+  background: var(--paper-soft);
   color: var(--ink);
 }
 
@@ -29,6 +29,7 @@ html[data-theme="pending"] body {
 body {
   display: flex;
   flex-direction: column;
+  font-size: var(--text-body);
   margin: 0;
   min-height: 100vh;
 }
@@ -51,7 +52,7 @@ a {
 }
 
 a:any-link:hover {
-  color: var(--accent-primary);
+  color: var(--link-hover);
 }
 
 :is(a, button, summary, [tabindex="0"]):focus-visible {
@@ -64,41 +65,48 @@ p {
 }
 
 :is(h1, h2, h3, h4, h5) {
+  font-size: inherit;
+  font-weight: 700;
   line-height: 1.2;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 h1 {
-  color: var(--heading-primary);
-  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-size: var(--text-name);
 }
 
 h2 {
   color: var(--heading-secondary);
-  font-size: var(--text-label);
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 h3 {
-  font-size: var(--text-body);
-  font-weight: 650;
   line-height: var(--leading-tight);
+}
+
+/* The math font sets the layout and symbols, while letters and digits match the text. */
+math {
+  font-family: var(--math);
+  font-weight: inherit;
+}
+
+math :is(mi, mn) {
+  font-family:
+    var(--sans),
+    var(--math);
 }
 
 :is(pre, code, kbd, samp) {
   font-family: var(--mono);
+  font-size: inherit;
 }
 
 code {
   background: var(--paper-soft);
   color: var(--ink);
-  font-size: 0.875em;
   padding: 0.08rem 0.22rem;
 }
 
@@ -112,9 +120,5 @@ code {
 
 .eyebrow {
   color: var(--accent-primary);
-  font-size: var(--text-label);
-  font-weight: 700;
-  letter-spacing: 0.14em;
   margin: 0 0 0.5rem;
-  text-transform: uppercase;
 }

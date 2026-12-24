@@ -1,5 +1,5 @@
 <li class="entry paper" {% if paper.preprint %} data-preprint{% endif %}>
-  <h3>{{ paper.title }}</h3>
+  <h3>{{ paper.title | math | safe }}</h3>
   <p class="authors">
     {% for author in paper.authors %}{% if author.url %}<a href="{{ author.url }}">{{ author.name }}</a>{% else %}{{
     author.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
