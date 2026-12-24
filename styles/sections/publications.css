@@ -1,5 +1,5 @@
 .publication-tools {
-  align-items: center;
+  align-items: baseline;
   color: var(--muted);
   display: flex;
   gap: var(--space-2xs);
@@ -28,9 +28,11 @@
   display: none;
 }
 
+/* A flex row ignores the margin that lowers the other icons. */
 .publication-filter .icon {
+  color: var(--link);
   position: relative;
-  top: 0.05em;
+  top: 0.17em;
 }
 
 .publication-filter input {
@@ -64,20 +66,6 @@
 .publication-count {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-/* The icon stands alone here, so it is as tall as the text and not faded, and hovering names it. */
-.publication-download {
-  flex: 0 0 auto;
-  padding: var(--space-xs) 0 var(--space-xs) var(--space-xs);
-}
-
-.publication-download .icon {
-  display: block;
-  margin: 0;
-  height: 1em;
-  opacity: 1;
-  width: 1em;
 }
 
 .publication-empty {

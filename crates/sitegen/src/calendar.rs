@@ -3,24 +3,23 @@ use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use std::path::Path;
 use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 const SECONDS_IN_DAY: u64 = 86_400;
 /// A commit counts as an update only when it changes the text, papers or images.
 const CONTENT_PATHS: [&str; 3] = ["content", "static/assets", "templates/pages"];
 const MONTHS: [(&str, u64); 12] = [
-    ("January", 31),
-    ("February", 28),
-    ("March", 31),
-    ("April", 30),
+    ("Jan", 31),
+    ("Feb", 28),
+    ("Mar", 31),
+    ("Apr", 30),
     ("May", 31),
-    ("June", 30),
-    ("July", 31),
-    ("August", 31),
-    ("September", 30),
-    ("October", 31),
-    ("November", 30),
-    ("December", 31),
+    ("Jun", 30),
+    ("Jul", 31),
+    ("Aug", 31),
+    ("Sep", 30),
+    ("Oct", 31),
+    ("Nov", 30),
+    ("Dec", 31),
 ];
 
 /// A UTC date in machine-readable and displayed form.
@@ -28,15 +27,6 @@ const MONTHS: [(&str, u64); 12] = [
 pub(crate) struct CalendarDate {
     pub(crate) iso: String,
     pub(crate) label: String,
-}
-
-pub(crate) fn current_utc_year() -> Result<i32> {
-    let days = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .context("system clock predates the Unix epoch")?
-        .as_secs()
-        / SECONDS_IN_DAY;
-    Ok(year_and_day(days).0)
 }
 
 /// Reads the date of the latest commit that changed the content of the site.
@@ -125,11 +115,11 @@ mod tests {
     #[test]
     fn formats_dates_across_month_and_leap_year_boundaries() {
         for (days, iso, label) in [
-            (0, "1970-01-01", "1 January 1970"),
-            (11_016, "2000-02-29", "29 February 2000"),
-            (11_017, "2000-03-01", "1 March 2000"),
-            (11_322, "2000-12-31", "31 December 2000"),
-            (20_783, "2026-11-26", "26 November 2026"),
+            (0, "1970-01-01", "1 Jan 1970"),
+            (11_016, "2000-02-29", "29 Feb 2000"),
+            (11_017, "2000-03-01", "1 Mar 2000"),
+            (11_322, "2000-12-31", "31 Dec 2000"),
+            (20_783, "2026-11-26", "26 Nov 2026"),
         ] {
             let date = date_from_days_since_epoch(days);
             assert_eq!((date.iso.as_str(), date.label.as_str()), (iso, label));

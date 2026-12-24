@@ -16,7 +16,6 @@ pub(crate) const PAGES: &[(&str, &str)] = &[
 
 #[derive(Debug, Serialize)]
 pub(crate) struct BuildInfo {
-    pub(crate) year: i32,
     pub(crate) updated: CalendarDate,
     pub(crate) cache_key: String,
 }

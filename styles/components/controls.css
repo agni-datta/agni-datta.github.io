@@ -13,7 +13,7 @@
   color: var(--link-hover);
 }
 
-/* The theme switch names the theme that it switches to. */
+/* The theme switch shows the theme that it switches to. */
 .theme-toggle [data-switch-to="dark"],
 html[data-theme="light"] .theme-toggle [data-switch-to="light"] {
   display: none;
@@ -23,17 +23,28 @@ html[data-theme="light"] .theme-toggle [data-switch-to="dark"] {
   display: inline;
 }
 
-/* Small hairline icons, quieter than the word that they belong to. They hang from the baseline of
-   the text and not from its box, because browsers place text differently within a box. */
+/* Every icon has the same size, line and strength, and its drawing fills the same square. Icons hang
+   from the baseline of the text and not from its box, because browsers place text differently
+   within a box. */
 .icon {
   fill: none;
   flex: 0 0 auto;
-  height: 0.85em;
-  margin-bottom: -0.1em;
-  opacity: 0.7;
+  height: 1em;
+  margin-bottom: -0.17em;
+  opacity: 0.85;
   stroke: currentColor;
   stroke-width: 1.5;
-  width: 0.85em;
+  width: 1em;
+}
+
+/* An icon without a word names itself on hover. */
+.icon-button {
+  flex: 0 0 auto;
+  padding: var(--space-xs);
+}
+
+.icon-button:last-child {
+  margin-right: calc(-1 * var(--space-xs));
 }
 
 .action-link {

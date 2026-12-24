@@ -1,10 +1,12 @@
 <footer class="site-footer">
-  <span>© {{ build.year }} {{ data.profile.name }}</span>
-  <span class="footer-updated">Last updated <time datetime="{{ build.updated.iso }}"
+  <span title="Last updated {{ build.updated.label }}">© <time datetime="{{ build.updated.iso }}"
     >{{ build.updated.label }}</time></span>
   <span class="footer-links">
-    <a href="/privacy/">Privacy Note</a>
-    <span aria-hidden="true">·</span>
+    <a class="icon-button" href="/privacy/" aria-label="Privacy Note" title="Privacy Note">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 2l9 3.5v5.5c0 5-4 9-9 11c-5-2-9-6-9-11V5.5z"></path>
+      </svg>
+    </a>
     {% include "components/theme-toggle.html" %}
   </span>
 </footer>
