@@ -2,7 +2,7 @@
 
 - Never underline links in any state. Do not imitate underlines with borders, shadows, or background images on text links. Use color and visible focus outlines.
 - Design every page as a typeset page, on which words, thin straight lines and space do all the work:
-  - Words: every control is a word, and a middle dot separates the items of a row. Only search and copy also carry an icon, which is a hairline drawing smaller and fainter than its word, and the download of all BibTeX is an icon that names itself on hover.
+  - Words: every control is a word, and a middle dot separates the items of a row. The only icons are hairline drawings: search and the download of all BibTeX are icons that name themselves on hover, and copy has a small faint icon beside its word.
   - Lines: every line is straight and 1px thin. A line above opens a section, a line below closes an entry, and a line on the left marks what an entry has opened. The one exception is the dotted line between preprints and published papers.
   - Space: all content sits in one centred column without shaded panels or boxes (only the search field has a thin frame and a light shade, because it is a place to type), and every distance is a `--space` token.
 - Preserve Latin Modern Sans for body text, Latin Modern Math for formulas, and PT Mono for BibTeX and code. The profile row is the homepage header. Use only the sixteen exact Nord colors and their five darkened shades (the page and search backgrounds of the dark mode, and the blue, red and line colors of the light mode), all defined once in `styles/tokens.css`; the light mode uses a Snow Storm background. Keep text at a contrast of at least 4.5:1. The audit rejects any other color.
