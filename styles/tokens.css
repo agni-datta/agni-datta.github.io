@@ -20,8 +20,9 @@
   --nord13: #ebcb8b;
   --nord14: #a3be8c;
   --nord15: #b48ead;
-  /* Polar Night darkened for the page in dark mode */
+  /* Polar Night darkened for the page and the search field in dark mode */
   --night: #20252f;
+  --night-panel: #272d38;
   /* Nord10, nord11 and nord4 darkened, so that links, red and lines read clearly in light mode */
   --deep-blue: #375d8c;
   --deep-red: #9a3e47;
@@ -30,6 +31,7 @@
   color-scheme: light;
   --paper: var(--nord6);
   --paper-soft: var(--nord4);
+  --panel-bg: var(--nord5);
   --ink: var(--night);
   --body-text: var(--nord0);
   --muted: var(--nord1);
@@ -76,6 +78,7 @@ html[data-theme="pending"] {
   color-scheme: dark;
   --paper: var(--night);
   --paper-soft: var(--nord0);
+  --panel-bg: var(--night-panel);
   --ink: var(--nord6);
   --body-text: var(--nord4);
   --muted: var(--nord4);

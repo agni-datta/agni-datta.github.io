@@ -26,18 +26,6 @@
 }
 
 @media (max-width: 560px) {
-  .publication-tools {
-    flex-wrap: wrap;
-  }
-
-  .publication-filter {
-    flex-basis: 100%;
-  }
-
-  .publication-separator {
-    display: none;
-  }
-
   .footer-updated {
     flex-basis: 100%;
     order: 1;
@@ -74,6 +62,7 @@
   html[data-theme] {
     --paper: transparent;
     --paper-soft: transparent;
+    --panel-bg: transparent;
     --ink: var(--nord0);
     --body-text: var(--nord1);
     --muted: var(--nord3);

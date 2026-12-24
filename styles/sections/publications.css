@@ -1,25 +1,27 @@
-/* The search is one line of text above a thin line. */
 .publication-tools {
   align-items: center;
-  border-bottom: 1px solid var(--rule);
   color: var(--muted);
   display: flex;
-  gap: 0 var(--space-xs);
+  gap: var(--space-2xs);
   justify-content: flex-end;
-  margin-bottom: var(--space-md);
-  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-lg);
 }
 
-.publication-tools:has(input:focus-visible) {
-  border-color: var(--accent-primary);
-}
-
+/* The search field is the only shaded frame on the page, so that it reads as a place to type. */
 .publication-filter {
   align-items: center;
+  background: var(--panel-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--corner-radius);
   display: flex;
   flex: 1 1 auto;
   gap: var(--space-xs);
   min-width: 0;
+  padding-inline: var(--space-sm);
+}
+
+.publication-filter:focus-within {
+  border-color: var(--accent-primary);
 }
 
 .publication-filter[hidden] {
@@ -43,13 +45,38 @@
   opacity: 1;
 }
 
+/* A hairline cross in place of the heavy one that the browser draws. */
+.publication-filter input::-webkit-search-cancel-button {
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 47%, currentColor 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, currentColor 47% 53%, transparent 53%);
+  cursor: pointer;
+  height: 0.75em;
+  opacity: 0.7;
+  width: 0.75em;
+}
+
 .publication-filter input:focus-visible {
   outline: none;
 }
 
-:is(.publication-count, .publication-download) {
+.publication-count {
   flex: 0 0 auto;
   white-space: nowrap;
+}
+
+/* The icon stands alone here, so it is as tall as the text and not faded, and hovering names it. */
+.publication-download {
+  flex: 0 0 auto;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-xs);
+}
+
+.publication-download .icon {
+  display: block;
+  height: 1em;
+  opacity: 1;
+  width: 1em;
 }
 
 .publication-empty {

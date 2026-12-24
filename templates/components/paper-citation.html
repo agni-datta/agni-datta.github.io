@@ -7,10 +7,13 @@
       <span class="citation-version">{{ paper.citation.version }}</span>
       <button
         type="button"
-        class="citation-copy text-button"
+        class="citation-copy icon-link text-button"
         data-copy-citation
         aria-label="Copy BibTeX for {{ paper.title }}"
       >
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M8 8h14v14H8zM16 8V2H2v14h6"></path>
+        </svg>
         Copy BibTeX
       </button>
     </div>

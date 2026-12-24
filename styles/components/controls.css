@@ -23,6 +23,23 @@ html[data-theme="light"] .theme-toggle [data-switch-to="dark"] {
   display: inline;
 }
 
+/* Small hairline icons, quieter than the word that they belong to. */
+.icon {
+  fill: none;
+  flex: 0 0 auto;
+  height: 0.85em;
+  opacity: 0.7;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  width: 0.85em;
+}
+
+.icon-link {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-2xs);
+}
+
 .action-link {
   align-items: center;
   display: inline-flex;
