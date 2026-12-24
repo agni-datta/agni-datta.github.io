@@ -43,6 +43,8 @@ struct Publication {
     status: String,
     year: String,
     note: Option<String>,
+    /// An ePrint paper without a venue, listed above the published papers.
+    preprint: bool,
     links: Vec<Link>,
     citation: Citation,
 }
@@ -152,14 +154,14 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
             "{}: note must not be empty",
             entry.key
         );
-        let status = display
-            .and_then(|value| value.venue.clone())
-            .unwrap_or_else(|| {
-                ["booktitle", "journal", "journaltitle"]
-                    .into_iter()
-                    .find_map(|name| field(entry, name))
-                    .unwrap_or_else(|| if is_eprint { "Preprint" } else { "Publication" }.into())
-            });
+        let venue = display.and_then(|value| value.venue.clone()).or_else(|| {
+            ["booktitle", "journal", "journaltitle"]
+                .into_iter()
+                .find_map(|name| field(entry, name))
+        });
+        let preprint = is_eprint && venue.is_none();
+        let status =
+            venue.unwrap_or_else(|| if preprint { "Preprint" } else { "Publication" }.into());
         let version = format!(
             "{} · {bib_year}",
             if is_eprint {
@@ -180,13 +182,15 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 status,
                 year: year.to_string(),
                 note,
+                preprint,
                 links,
                 citation,
             },
         ));
     }
+    // Preprints come first, then published papers, each with the newest year first.
     // Stable sorting retains BibTeX order among papers displayed in the same year.
-    records.sort_by_key(|(year, _)| Reverse(*year));
+    records.sort_by_key(|(year, paper)| (!paper.preprint, Reverse(*year)));
     Ok(Publications {
         heading: config.heading.clone(),
         entries: records
@@ -350,6 +354,31 @@ mod tests {
         assert_eq!(citation_text(paper), OLDER);
         // An old override cannot keep a removed paper on the site.
         assert_eq!(from_bibtex(NEWER, &config).unwrap().entries.len(), 1);
+    }
+
+    #[test]
+    fn preprints_come_before_published_papers_of_any_year() {
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.accepted]\nvenue = 'PKC'\nyear = 2027\nnote = 'To appear'",
+        )
+        .unwrap();
+        let accepted = NEWER.replace("newer", "accepted");
+        let result = from_bibtex(&format!("{accepted}\n{OLDER}\n{NEWER}"), &config).unwrap();
+        let order: Vec<_> = result
+            .entries
+            .iter()
+            .map(|paper| (paper.preprint, paper.status.as_str(), paper.year.as_str()))
+            .collect();
+        assert_eq!(
+            order,
+            [
+                (true, "Preprint", "2026"),
+                (true, "Preprint", "2024"),
+                (false, "PKC", "2027"),
+            ]
+        );
+        assert!(render_card(&result.entries[0]).contains("data-preprint"));
+        assert!(!render_card(&result.entries[2]).contains("data-preprint"));
     }
 
     #[test]

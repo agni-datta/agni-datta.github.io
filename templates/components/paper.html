@@ -1,4 +1,4 @@
-<li class="entry paper">
+<li class="entry paper" {% if paper.preprint %} data-preprint{% endif %}>
   <h3>{{ paper.title }}</h3>
   <p class="authors">
     {% for author in paper.authors %}{% if author.url %}<a href="{{ author.url }}">{{ author.name }}</a>{% else %}{{
