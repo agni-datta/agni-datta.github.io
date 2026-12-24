@@ -9,7 +9,7 @@
 .inline-disclosure > summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--space-2xs);
   width: fit-content;
 }
 
@@ -32,9 +32,10 @@
   color: var(--link-hover);
 }
 
+/* A thin line on the left marks what a disclosure inside an entry has opened. */
 .disclosure-body {
-  border: 1px solid var(--rule);
-  border-left: 2px solid var(--accent-primary);
+  border-left: 1px solid var(--accent-primary);
   clear: both;
-  margin-top: 0.25rem;
+  margin-top: var(--space-2xs);
+  padding-left: var(--space-md);
 }

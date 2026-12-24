@@ -18,10 +18,6 @@ pub const STYLE_MODULES: &[&str] = &[
     "sections/profile.css",
     "sections/about.css",
     "sections/publications.css",
-    "sections/teaching.css",
-    "sections/service.css",
-    "sections/talks.css",
-    "sections/notes.css",
     "sections/references.css",
     "responsive.css",
 ];

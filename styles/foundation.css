@@ -1,7 +1,6 @@
 *,
 *::before,
 *::after {
-  border-radius: var(--corner-radius);
   box-sizing: border-box;
 }
 
@@ -15,9 +14,9 @@ html {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 100%;
-  line-height: 1.55;
+  line-height: var(--leading-tight);
   scroll-behavior: smooth;
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: var(--space-xl);
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
@@ -56,18 +55,19 @@ a:any-link:hover {
 }
 
 :is(a, button, summary, [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--accent-primary);
+  border-radius: var(--corner-radius);
+  outline: 1px solid var(--accent-primary);
   outline-offset: 4px;
 }
 
 p {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-md);
 }
 
 :is(h1, h2, h3, h4, h5) {
   font-size: inherit;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--leading-tight);
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -75,16 +75,14 @@ p {
 h1 {
   color: var(--ink);
   font-size: var(--text-name);
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 h2 {
   color: var(--heading-secondary);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-h3 {
-  line-height: var(--leading-tight);
 }
 
 /* The math font sets the layout and symbols, while letters and digits match the text. */
@@ -104,21 +102,15 @@ math :is(mi, mn) {
   font-size: inherit;
 }
 
-code {
-  background: var(--paper-soft);
-  color: var(--ink);
-  padding: 0.08rem 0.22rem;
+.prose {
+  color: var(--body-text);
+  line-height: var(--leading-body);
 }
 
-.prose p {
-  color: var(--body-text);
+.prose h1 {
+  margin-bottom: var(--space-sm);
 }
 
 .prose p:last-child {
   margin-bottom: 0;
-}
-
-.eyebrow {
-  color: var(--accent-primary);
-  margin: 0 0 0.5rem;
 }

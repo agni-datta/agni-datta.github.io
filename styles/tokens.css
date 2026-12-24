@@ -20,9 +20,8 @@
   --nord13: #ebcb8b;
   --nord14: #a3be8c;
   --nord15: #b48ead;
-  /* Polar Night darkened for the page and panels in dark mode */
+  /* Polar Night darkened for the page in dark mode */
   --night: #20252f;
-  --night-panel: #272d38;
   /* Nord10, nord11 and nord4 darkened, so that links, red and lines read clearly in light mode */
   --deep-blue: #375d8c;
   --deep-red: #9a3e47;
@@ -31,7 +30,6 @@
   color-scheme: light;
   --paper: var(--nord6);
   --paper-soft: var(--nord4);
-  --panel-bg: var(--nord5);
   --ink: var(--night);
   --body-text: var(--nord0);
   --muted: var(--nord1);
@@ -59,11 +57,14 @@
   --text-code: 0.75rem;
   --leading-tight: 1.45;
   --leading-body: 1.7;
+  /* The only distances between elements. */
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
   --space-md: 1rem;
   --space-lg: 1.25rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2.5rem;
   --corner-radius: 2.5pt;
   --sans: "LM Sans", sans-serif;
   --math: "LM Math", math;
@@ -75,7 +76,6 @@ html[data-theme="pending"] {
   color-scheme: dark;
   --paper: var(--night);
   --paper-soft: var(--nord0);
-  --panel-bg: var(--night-panel);
   --ink: var(--nord6);
   --body-text: var(--nord4);
   --muted: var(--nord4);

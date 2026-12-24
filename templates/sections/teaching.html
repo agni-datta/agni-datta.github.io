@@ -9,7 +9,7 @@
       {% if item.institution_url and item.institution_url != "" %}<a href="{{ item.institution_url }}"
       >{{ item.institution }}</a>{% else %}{{ item.institution }}{% endif %} · {{ item.term }}
     </p>
-    <p class="teaching-description">{{ item.text | inline_markdown | safe }}</p>
+    <p class="description">{{ item.text | inline_markdown | safe }}</p>
   </article>
   {% endfor %}
 </details>

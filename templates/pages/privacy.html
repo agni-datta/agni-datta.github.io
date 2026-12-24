@@ -1,38 +1,30 @@
 {% extends "layouts/base.html" %} {% block title %}Privacy Note · {{ data.profile.name }}{% endblock title %} {% block
 content %}
-<section class="shell page-grid">
-  <aside class="page-kicker">
-    <h1>Privacy Note</h1>
-    <p class="page-note">A small site with one preference to remember.</p>
-  </aside>
-  <div class="page-body">
-    <section class="prose">
-      <div class="section-head">
-        <h2 class="section-title">Your visit</h2>
-      </div>
-      <p>
-        My code for this website does not use analytics, tracking, fingerprinting, or third-party embeds. Its images,
-        fonts, and scripts are served from this site, and it does not use local storage or session storage.
-      </p>
-      <p>
-        When you switch between light and dark mode, my code saves a <code>theme</code> cookie containing only
-        <code>light</code> or <code>dark</code>. It lasts for one year and remembers your choice across pages and
-        visits. You can remove it in your browser settings; the default theme is dark.
-      </p>
-      <p>
-        Your visits pass through Cloudflare, which processes your IP address and requests. It can run a <a
-          href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/"
-        >script that checks for bots</a>, which may save its result in a <code>cf_clearance</code> cookie. It also asks
-        your browser to <a href="https://developers.cloudflare.com/network-error-logging/">report connection errors</a>.
-        See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.
-      </p>
-      <p>
-        GitHub Pages hosts this website. GitHub <a
-          href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
-        >logs visitor IP addresses for security</a> as part of its hosting service. External links lead to websites with
-        their own privacy practices.
-      </p>
-    </section>
-  </div>
+<section class="shell prose">
+  <h1>Privacy Note</h1>
+  <p>A small site with one preference to remember.</p>
+  <p>
+    My code for this website does not use analytics, tracking, fingerprinting, or third-party embeds. Its images, fonts,
+    and scripts are served from this site, and it does not use local storage or session storage.
+  </p>
+  <p>
+    When you switch between light and dark mode, my code saves a <code>theme</code> cookie containing only
+    <code>light</code> or <code>dark</code>. It lasts for one year and remembers your choice across pages and visits.
+    You can remove it in your browser settings; the default theme is dark.
+  </p>
+  <p>
+    Your visits pass through Cloudflare, which processes your IP address and requests. It can run a <a
+      href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/"
+    >script that checks for bots</a>, which may save its result in a <code>cf_clearance</code> cookie. It also asks your
+    browser to <a href="https://developers.cloudflare.com/network-error-logging/">report connection errors</a>. See <a
+      href="https://www.cloudflare.com/privacypolicy/"
+    >Cloudflare's privacy policy</a>.
+  </p>
+  <p>
+    GitHub Pages hosts this website. GitHub <a
+      href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
+    >logs visitor IP addresses for security</a> as part of its hosting service. External links lead to websites with
+    their own privacy practices.
+  </p>
 </section>
 {% endblock content %}

@@ -5,7 +5,7 @@
   {% for role, items in data.service.entries | group_by(attribute="role") %}
   <article class="entry">
     <h3>{{ role }}</h3>
-    <ol class="service-list">
+    <ol class="entry-list">
       {% for item in items | sort(attribute="year") | reverse %}
       <li class="meta">{{ item.year }} · {{ item.venues | join(sep=" · ") }}</li>
       {% endfor %}

@@ -1,36 +1,29 @@
+/* The search is one line of text above a thin line. */
 .publication-tools {
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
   display: flex;
-  gap: var(--space-xs);
+  gap: 0 var(--space-xs);
   justify-content: flex-end;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-xs);
+}
+
+.publication-tools:has(input:focus-visible) {
+  border-color: var(--accent-primary);
 }
 
 .publication-filter {
   align-items: center;
-  background: var(--panel-bg);
-  border: 1px solid var(--rule);
-  color: var(--muted);
   display: flex;
   flex: 1 1 auto;
-  gap: 0.65rem;
+  gap: var(--space-xs);
   min-width: 0;
-  padding: 0 0.75rem;
 }
 
 .publication-filter[hidden] {
   display: none;
-}
-
-.publication-filter:focus-within {
-  border-color: var(--accent-primary);
-  outline: 1px solid var(--accent-primary);
-  outline-offset: 0;
-}
-
-.publication-filter svg {
-  flex: 0 0 auto;
-  height: 1.15rem;
-  width: 1.15rem;
 }
 
 .publication-filter input {
@@ -39,8 +32,7 @@
   color: var(--body-text);
   flex: 1 1 auto;
   font: inherit;
-  line-height: var(--leading-tight);
-  min-height: 32px;
+  min-height: 2rem;
   min-width: 0;
   padding: 0;
   text-overflow: ellipsis;
@@ -55,7 +47,7 @@
   outline: none;
 }
 
-.publication-count {
+:is(.publication-count, .publication-download) {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -63,32 +55,6 @@
 .publication-empty {
   color: var(--muted);
   margin: 0;
-}
-
-.publication-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.publication-download {
-  align-items: center;
-  background: var(--panel-bg);
-  border: 1px solid var(--rule);
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 0.4rem;
-  min-height: 34px;
-  padding: 0 0.75rem;
-}
-
-.publication-download:hover {
-  border-color: var(--accent-primary);
-}
-
-.publication-download svg {
-  height: 1rem;
-  width: 1rem;
 }
 
 .publication-list > .paper:nth-child(1 of :not([hidden])) {
@@ -110,7 +76,6 @@
 .publication-list
   > [data-preprint]:nth-last-child(1 of [data-preprint]:not([hidden])):has(~ .paper:not([hidden]))::after {
   background: radial-gradient(circle closest-side, var(--link) 85%, transparent) 0 0 / 6px 3px repeat-x;
-  border-radius: 0;
   bottom: -3px;
   content: "";
   height: 3px;
@@ -123,22 +88,14 @@
 
 .citation-toolbar {
   align-items: center;
-  background: var(--panel-bg);
+  color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0 var(--space-md);
   justify-content: space-between;
-  padding: 0.35rem 1rem;
-}
-
-.citation-version {
-  color: var(--muted);
 }
 
 .citation-copy {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.4rem;
   min-height: 44px;
 }
 
@@ -148,22 +105,35 @@
 }
 
 .citation-entry {
-  background: var(--paper);
   color: var(--body-text);
   font-size: var(--text-code);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   margin: 0;
   overflow-x: auto;
-  padding: 1rem;
+  padding-bottom: var(--space-sm);
   tab-size: 2;
   white-space: pre;
 }
 
-.citation-entry code {
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 0;
+/* Keep the slider of a long entry visible, since macOS hides it until a scroll. */
+.citation-entry::-webkit-scrollbar {
+  height: 0.375rem;
+}
+
+.citation-entry::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: var(--corner-radius);
+}
+
+.citation-entry::-webkit-scrollbar-thumb:hover {
+  background: var(--link);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .citation-entry {
+    scrollbar-color: var(--rule) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 .bib-type {
@@ -193,8 +163,4 @@
 .citation-status {
   color: var(--accent-primary);
   margin: 0;
-}
-
-.citation-status:not(:empty) {
-  padding: 0.75rem 1rem;
 }

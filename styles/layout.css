@@ -1,18 +1,9 @@
+/* One centred column. */
 :is(.site-header, .shell, .site-footer) {
   margin-inline: auto;
   width: var(--page-width);
 }
 
 .shell {
-  padding-block: 1.5rem 3rem;
-}
-
-.page-grid {
-  display: grid;
-  gap: clamp(1.5rem, 5vw, 4rem);
-  grid-template-columns: minmax(210px, 0.62fr) minmax(0, 1.45fr);
-}
-
-:is(.page-body, .reference-card-copy) {
-  min-width: 0;
+  padding-block: var(--space-xl) var(--space-2xl);
 }

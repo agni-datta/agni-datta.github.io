@@ -1,9 +1,5 @@
-.intro {
-  line-height: var(--leading-body);
-}
-
 /* The line under the header already separates the first section. */
-:is(.intro, .page-body) .section-head {
+.intro .section-head {
   border: 0;
   padding-top: 0;
 }

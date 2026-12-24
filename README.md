@@ -37,7 +37,7 @@ Run `cargo site check` before every push, since the deployment runs the same che
 
 **Display overrides.** In `content/publications.toml`, an `[overrides."KEY"]` table can change the card's title, venue, year or note, or add an `arxiv` or `eprint` link, while the copied citation keeps the original record. An override never creates a paper that the bibliography lacks, and `[author_links]` turns a coauthor's name into a link to their homepage.
 
-**Sections.** Each homepage section has one content file, one template and one stylesheet, all with the same stem (`profile`, `about`, `publications`, `teaching`, `service`, `talks`, `notes` and `references`). An unknown field in a content file fails the build, so a field that you remove can never linger unused.
+**Sections.** Each homepage section has one content file and one template, and a stylesheet where the shared styles are not enough, all with the same stem (`profile`, `about`, `publications`, `teaching`, `service`, `talks`, `notes` and `references`). An unknown field in a content file fails the build, so a field that you remove can never linger unused.
 
 **Contact address.** The address sits in `content/profile.toml` twice, once encoded as Base64 in `email_token` and once in readable form with `[at]` and `[dot]` in `email_display`. The page shows the readable form and decodes the address only when a visitor clicks it, which keeps it out of the page text (this deters simple scrapers, though it is no real protection).
 
@@ -47,7 +47,7 @@ Run `cargo site check` before every push, since the deployment runs the same che
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `content/`              | One typed TOML file per section                                                                                             |
 | `templates/`            | The page shell (`layouts/`), the pages (`pages/`), one template per section (`sections/`) and shared pieces (`components/`) |
-| `styles/`               | Tokens, foundation and layout rules, then shared components, one file per section and the responsive rules                  |
+| `styles/`               | Tokens, foundation and layout rules, then shared components, files for the sections that need them, and responsive rules    |
 | `static/assets/`        | Images, fonts and the shared bibliography                                                                                   |
 | `crates/sitegen/`       | The generator, with content, rendering, assets, BibTeX parsing and the publication cards                                    |
 | `crates/webapp/`        | The browser runtime for the theme, search, sections, contact and citations                                                  |

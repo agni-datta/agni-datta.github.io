@@ -11,7 +11,9 @@
   <div class="entry-actions">
     {% if paper.links | length > 0 %}
     <span class="entry-links"
-    >{% for link in paper.links %}<a class="action-link" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</span>
+    >{% for link in paper.links %}<a class="action-link" href="{{ link.url }}">{{ link.label }}</a><span
+        aria-hidden="true"
+      >·</span>{% endfor %}</span>
     {% endif %} {% include "components/paper-citation.html" %}
   </div>
 </li>

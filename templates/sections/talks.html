@@ -2,17 +2,22 @@
   <summary class="section-head">
     <h2 id="talks-heading" class="section-title">Talks</h2>
   </summary>
-  <ol class="talk-list">
+  <ol class="entry-list" role="list">
     {% for talk in data.talks.entries %}
-    <li>
-      <span class="talk-title">{{ talk.title | math | safe }}</span>
+    <li class="entry">
+      <h3>{{ talk.title | math | safe }}</h3>
       {% for venue in talk.venues %}
-      <span class="meta"
-      >{% if venue.url %}<a href="{{ venue.url }}">{{ venue.name }}</a>{% else %}{{ venue.name }}{% endif %} · {{
-        venue.date }}</span>
-      {% endfor %} {% if talk.links | length > 0 %}<span class="links"
-      >{% for link in talk.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% if not loop.last %} · {% endif %}{%
-        endfor %}</span>{% endif %}
+      <p class="meta">
+        {% if venue.url %}<a href="{{ venue.url }}">{{ venue.name }}</a>{% else %}{{ venue.name }}{% endif %} · {{
+        venue.date }}
+      </p>
+      {% endfor %} {% if talk.links | length > 0 %}
+      <span class="entry-links"
+      >{% for link in talk.links %}{% if not loop.first %}<span aria-hidden="true">·</span>{% endif %}<a
+          class="action-link"
+          href="{{ link.url }}"
+        >{{ link.label }}</a>{% endfor %}</span>
+      {% endif %}
     </li>
     {% endfor %}
   </ol>

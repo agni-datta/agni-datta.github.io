@@ -1,8 +1,13 @@
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .entry {
   border-bottom: 1px solid var(--rule);
-  line-height: var(--leading-tight);
   margin: 0;
-  padding: 1.1rem 0;
+  padding-block: var(--space-md);
 }
 
 .entry:first-of-type {
@@ -18,7 +23,6 @@
   color: var(--ink);
   font-size: var(--text-title);
   font-weight: 400;
-  margin-bottom: var(--space-2xs);
 }
 
 .entry-actions {
@@ -27,18 +31,22 @@
 
 .entry-links {
   align-items: center;
+  color: var(--muted);
   display: flex;
   flex-wrap: wrap;
   float: left;
-  gap: var(--space-sm);
-  margin-right: var(--space-sm);
+  gap: var(--space-xs);
+  margin-right: var(--space-xs);
   min-height: 44px;
 }
 
-:is(.authors, .meta, .links) {
+:is(.authors, .meta) {
   color: var(--muted);
-  line-height: var(--leading-tight);
-  margin: 0.45rem 0 0;
+  margin: var(--space-xs) 0 0;
+}
+
+.entry .description {
+  margin-top: var(--space-2xs);
 }
 
 :is(.authors, .meta) a {

@@ -6,10 +6,11 @@
   </p>
   <p class="meta">{{ note.status }} · {{ note.date }}</p>
   <div class="entry-actions">
-    <span class="entry-links"><a class="action-link" href="{{ note.url }}">PDF</a></span>
+    <span class="entry-links"><a class="action-link" href="{{ note.url }}">PDF</a><span aria-hidden="true"
+      >·</span></span>
     <details class="note-overview inline-disclosure disclosure">
       <summary><span class="disclosure-label">Overview</span></summary>
-      <div class="overview-body disclosure-body">
+      <div class="disclosure-body">
         <p class="description">{{ note.description }}</p>
       </div>
     </details>

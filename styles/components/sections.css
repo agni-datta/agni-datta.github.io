@@ -1,5 +1,10 @@
 .section-block {
-  margin-top: 2.6rem;
+  margin-top: var(--space-2xl);
+}
+
+/* Folded sections sit close together and read as a list. */
+.section-disclosure:not([open]) + .section-block {
+  margin-top: var(--space-sm);
 }
 
 .section-head {
@@ -9,8 +14,8 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
   justify-content: space-between;
-  margin-bottom: 1rem;
-  padding-top: 0.8rem;
+  margin-bottom: var(--space-md);
+  padding-top: var(--space-sm);
 }
 
 .section-disclosure:not([open]) > summary {
@@ -22,12 +27,11 @@
 }
 
 .description {
-  color: var(--muted);
+  color: var(--body-text);
   line-height: var(--leading-body);
   margin: 0;
 }
 
 .section-description {
   margin-bottom: var(--space-md);
-  max-width: 46rem;
 }
