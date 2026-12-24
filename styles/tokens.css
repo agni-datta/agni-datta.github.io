@@ -23,9 +23,13 @@
   /* Polar Night darkened for the page and the search field in dark mode */
   --night: #20252f;
   --night-panel: #272d38;
-  /* Nord10, nord11 and nord4 darkened, so that links, red and lines read clearly in light mode */
+  /* Polar Night lightened to two blue-tinted greys for authors and details in dark mode, because
+     nord3 is too dark to read there and nord4 is too close to the titles */
+  --night-silver: #b4bdce;
+  --night-grey: #8f9ab0;
+  /* Nord7, nord10 and nord4 darkened, so that text and lines read clearly in light mode */
+  --deep-teal: #2b6b62;
   --deep-blue: #375d8c;
-  --deep-red: #9a3e47;
   --deep-line: #adbad1;
 
   color-scheme: light;
@@ -36,18 +40,22 @@
   --body-text: var(--nord0);
   --muted: var(--nord1);
   --rule: var(--deep-line);
+  /* Each mode has only two accents, one for section headings and lines and one for links and icons:
+     blue and teal in light mode, and blue and the brighter ice blue in dark mode. All other text is
+     grey, and an entry fades from its title through the authors to the details. */
   --accent-primary: var(--deep-blue);
-  --link: var(--deep-blue);
+  --link: var(--deep-teal);
   --link-hover: var(--night);
-  --heading-secondary: var(--nord0);
-  --heading-tertiary: var(--nord1);
-  /* Most Aurora shades are too pale on Snow Storm, so BibTeX uses Frost, Polar Night and red. */
+  --heading-secondary: var(--deep-blue);
+  --heading-tertiary: var(--night);
+  --authors: var(--nord1);
+  --details: var(--nord3);
   --syntax-type: var(--deep-blue);
-  --syntax-key: var(--deep-red);
+  --syntax-key: var(--deep-teal);
   --syntax-field: var(--deep-blue);
   --syntax-value: var(--nord0);
   --syntax-number: var(--nord0);
-  --syntax-punct: var(--nord1);
+  --syntax-punct: var(--nord3);
   --gutter: 1rem;
   --page-width: min(800px, calc(100% - 2 * var(--gutter)));
   /* The only text sizes, in points as in an 11pt LaTeX document (1rem is 12pt):
@@ -85,13 +93,15 @@ html[data-theme="pending"] {
   --rule: var(--nord2);
   --accent-primary: var(--nord9);
   --link: var(--nord8);
-  --link-hover: var(--nord7);
-  --heading-secondary: var(--nord8);
-  --heading-tertiary: var(--nord9);
+  --link-hover: var(--nord6);
+  --heading-secondary: var(--nord9);
+  --heading-tertiary: var(--nord5);
+  --authors: var(--night-silver);
+  --details: var(--night-grey);
   --syntax-type: var(--nord9);
-  --syntax-key: var(--nord12);
-  --syntax-field: var(--nord8);
-  --syntax-value: var(--nord14);
-  --syntax-number: var(--nord15);
-  --syntax-punct: var(--nord4);
+  --syntax-key: var(--nord8);
+  --syntax-field: var(--nord9);
+  --syntax-value: var(--nord4);
+  --syntax-number: var(--nord4);
+  --syntax-punct: var(--night-grey);
 }

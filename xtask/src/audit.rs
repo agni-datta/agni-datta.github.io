@@ -200,12 +200,12 @@ fn audit_html(public: &Path) -> Result<()> {
 }
 
 /// The sixteen colors of https://www.nordtheme.com, from nord0 to nord15, and
-/// their darkened shades: two backgrounds for the dark mode, and the blue, red
-/// and line colors of the light mode.
-const PALETTE: [&str; 21] = [
+/// their darkened shades: two backgrounds and two greys for the dark mode, and the
+/// teal, blue and line colors of the light mode.
+const PALETTE: [&str; 23] = [
     "2e3440", "3b4252", "434c5e", "4c566a", "d8dee9", "e5e9f0", "eceff4", "8fbcbb", "88c0d0",
     "81a1c1", "5e81ac", "bf616a", "d08770", "ebcb8b", "a3be8c", "b48ead", "20252f", "272d38",
-    "375d8c", "9a3e47", "adbad1",
+    "b4bdce", "8f9ab0", "2b6b62", "375d8c", "adbad1",
 ];
 
 fn uses_only_palette(value: &str) -> bool {

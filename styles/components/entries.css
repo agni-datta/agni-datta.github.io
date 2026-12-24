@@ -20,7 +20,7 @@
 }
 
 .entry h3 {
-  color: var(--ink);
+  color: var(--heading-tertiary);
   font-size: var(--text-title);
   font-weight: 400;
 }
@@ -41,8 +41,12 @@
 }
 
 :is(.authors, .meta) {
-  color: var(--muted);
+  color: var(--authors);
   margin: var(--space-xs) 0 0;
+}
+
+.meta {
+  color: var(--details);
 }
 
 .entry .description {
