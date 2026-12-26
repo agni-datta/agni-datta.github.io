@@ -102,6 +102,43 @@
   width: round(down, 100%, 6px);
 }
 
+/* A north star in the red of Nord after the title of a paper that benefited from extensive intellectual
+   assistance from AI. The browser opens and closes its statement without any script. */
+.ai-star {
+  padding: var(--space-2xs);
+  margin: calc(-1 * var(--space-2xs));
+}
+
+.ai-star,
+.ai-star:hover {
+  color: var(--ai);
+}
+
+.ai-star .icon {
+  fill: currentColor;
+  opacity: 1;
+  stroke: none;
+}
+
+.ai-statement {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left-color: var(--ai);
+  color: var(--body-text);
+  max-width: min(28rem, calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* The statement opens below its star, or in the middle of the window in an older browser. */
+@supports (position-area: block-end) {
+  .ai-statement {
+    inset: auto;
+    margin: var(--space-xs) 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, block-end, block-start;
+  }
+}
+
 .citation-toolbar {
   align-items: center;
   color: var(--muted);

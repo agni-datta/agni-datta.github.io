@@ -46,6 +46,8 @@
   --accent-primary: var(--deep-blue);
   --link: var(--deep-teal);
   --link-hover: var(--night);
+  /* Only the star for extensive intellectual assistance from AI, and the line of its statement. */
+  --ai: var(--nord11);
   --heading-secondary: var(--deep-blue);
   --heading-tertiary: var(--night);
   --authors: var(--nord1);

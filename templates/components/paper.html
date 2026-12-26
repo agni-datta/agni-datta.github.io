@@ -1,5 +1,8 @@
 <li class="entry paper" {% if paper.preprint %} data-preprint{% endif %}>
-  <h3>{{ paper.title | math | safe }}</h3>
+  <h3>{{ paper.title | math | safe }}{% if paper.ai_statement %}{% include "components/ai-star.html" %}{% endif %}</h3>
+  {% if paper.ai_statement %}
+  <p class="ai-statement" id="ai-{{ paper.key }}" popover>{{ paper.ai_statement }}</p>
+  {% endif %}
   <p class="authors">
     {% for author in paper.authors %}{% if author.url %}<a href="{{ author.url }}">{{ author.name }}</a>{% else %}{{
     author.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}

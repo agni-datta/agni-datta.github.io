@@ -1,5 +1,9 @@
 heading = "Publications"
 
+# The star after a title means extensive intellectual assistance from AI, and it opens this statement.
+# A paper gets the star from ai = true in its override.
+ai_statement = "This paper benefited from extensive intellectual assistance from AI (see its AI disclosure)."
+
 # The paper list comes from static/assets/bib/references.bib.
 # These links apply to authors wherever their names appear in that file.
 [author_links]
@@ -9,6 +13,8 @@ heading = "Publications"
 "Agni Datta" = "/"
 "Archisman Dutta" = "https://archisman.org/"
 "Lawrence Roy" = "https://ldr709.gitlab.io/"
+"Omri Shmueli" = "https://www.omrishmueli.com/"
+"Tomer Solomon" = "https://scholar.google.com/citations?user=KMVkzRQAAAAJ&hl=en"
 "Eylon Yogev" = "https://eylonyogev.com/"
 
 # Optional display information absent from the citations.
@@ -33,3 +39,6 @@ eprint = "https://eprint.iacr.org/2024/1645"
 [overrides."EPRINT:Datta26"]
 title = "Public-Key Cryptography in AC⁰ against AC⁰ from Circuit Lower Bounds"
 arxiv = "https://arxiv.org/abs/2612.38071"
+
+[overrides."HEXAGON:DatShmSol26"]
+ai = true

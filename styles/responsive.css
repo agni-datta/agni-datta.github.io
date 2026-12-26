@@ -1,5 +1,12 @@
 /* The email address and links go below the portrait. */
 @media (max-width: 780px) {
+  /* The statement of the AI star spans the column below its star. */
+  .ai-statement {
+    margin-inline: var(--gutter);
+    position-area: block-end;
+    width: max-content;
+  }
+
   .identity {
     --text-lead: 1rem;
     column-gap: var(--space-md);

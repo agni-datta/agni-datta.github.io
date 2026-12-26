@@ -14,6 +14,8 @@ use std::{cmp::Reverse, collections::BTreeMap, fs, path::Path};
 #[serde(deny_unknown_fields)]
 struct Config {
     heading: String,
+    /// The statement behind the star of every paper marked with `ai = true`.
+    ai_statement: Option<String>,
     #[serde(default)]
     author_links: BTreeMap<String, String>,
     #[serde(default)]
@@ -29,7 +31,15 @@ struct DisplayOverride {
     note: Option<String>,
     eprint: Option<String>,
     arxiv: Option<String>,
+    #[serde(default)]
+    ai: bool,
 }
+
+/// The servers whose papers count as preprints, by host and by the label of their links.
+const PREPRINT_SERVERS: [(&str, &str); 2] = [
+    ("eprint.iacr.org", "ePrint"),
+    ("hexagonmath.org", "Hexagon"),
+];
 
 #[derive(Debug, Serialize)]
 pub(crate) struct Publications {
@@ -39,13 +49,15 @@ pub(crate) struct Publications {
 
 #[derive(Debug, Serialize)]
 struct Publication {
+    key: String,
     title: String,
     authors: Vec<Author>,
     status: String,
     year: String,
     note: Option<String>,
-    /// An ePrint paper without a venue, listed above the published papers.
+    /// A paper on a preprint server without a venue, listed above the published papers.
     preprint: bool,
+    ai_statement: Option<String>,
     links: Vec<Link>,
     citation: Citation,
 }
@@ -153,8 +165,9 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
             })
             .collect();
         let mut links = paper_links(entry)?;
-        // The citation's own url decides whether it is the ePrint version.
-        let is_eprint = links.iter().any(|link| link.label == "ePrint");
+        // The citation's own url decides whether it is the version on a preprint server.
+        let server = field(entry, "url").as_deref().and_then(preprint_server);
+        let is_eprint = server == Some("ePrint");
         if let Some(url) = display.and_then(|value| value.eprint.as_ref()) {
             ensure!(
                 url.strip_prefix("https://eprint.iacr.org/")
@@ -201,17 +214,24 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 .into_iter()
                 .find_map(|name| field(entry, name))
         });
-        let preprint = is_eprint && venue.is_none();
+        let preprint = server.is_some() && venue.is_none();
         let status =
             venue.unwrap_or_else(|| if preprint { "Preprint" } else { "Publication" }.into());
         let version = format!(
             "{} · {bib_year}",
-            if is_eprint {
-                "ePrint version"
-            } else {
-                "Citation"
-            }
+            server.map_or("Citation".into(), |name| format!("{name} version"))
         );
+        let ai_statement = if display.is_some_and(|value| value.ai) {
+            let statement = config.ai_statement.as_deref().map(str::trim);
+            Some(
+                statement
+                    .filter(|text| !text.is_empty())
+                    .with_context(|| format!("{}: ai needs an ai_statement", entry.key))?
+                    .to_owned(),
+            )
+        } else {
+            None
+        };
         let citation = Citation {
             version,
             tokens: bibliography::highlight(bibliography.source_entries[entry.key.as_str()]),
@@ -219,12 +239,14 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
         records.push((
             year,
             Publication {
+                key: entry.key.clone(),
                 title,
                 authors,
                 status,
                 year: year.to_string(),
                 note,
                 preprint,
+                ai_statement,
                 links,
                 citation,
             },
@@ -269,6 +291,15 @@ fn required_field(entry: &Entry, name: &str) -> Result<String> {
     field(entry, name).with_context(|| format!("{}: missing or empty {name}", entry.key))
 }
 
+fn preprint_server(url: &str) -> Option<&'static str> {
+    let (_, address) = url.split_once("://")?;
+    let (host, _) = address.split_once('/')?;
+    PREPRINT_SERVERS
+        .iter()
+        .find(|(server, _)| *server == host)
+        .map(|(_, label)| *label)
+}
+
 fn paper_links(entry: &Entry) -> Result<Vec<Link>> {
     let mut links = Vec::new();
     if let Some(url) = field(entry, "url") {
@@ -277,10 +308,8 @@ fn paper_links(entry: &Entry) -> Result<Vec<Link>> {
             "{}: url must use http or https",
             entry.key
         );
-        let label = if url.starts_with("https://eprint.iacr.org/")
-            || url.starts_with("http://eprint.iacr.org/")
-        {
-            "ePrint"
+        let label = if let Some(server) = preprint_server(&url) {
+            server
         } else if url
             .split(['?', '#'])
             .next()
@@ -506,6 +535,42 @@ mod tests {
         assert_eq!(paper.status, "Preprint");
         assert_eq!(paper.citation.version, "ePrint version · 2026");
         assert_eq!(citation_text(paper), NEWER);
+    }
+
+    const HEXAGON: &str = "@misc{hexagon, title={A Hexagon paper}, author={Agni Datta}, year={2026}, url={https://hexagonmath.org/2612.08451v2}}";
+
+    #[test]
+    fn hexagon_papers_are_preprints_after_the_eprint_papers_of_their_year() {
+        let result = from_bibtex(&format!("{HEXAGON}\n{OLDER}\n{NEWER}"), &config()).unwrap();
+        let order: Vec<_> = result
+            .entries
+            .iter()
+            .map(|paper| paper.key.as_str())
+            .collect();
+        assert_eq!(order, ["newer", "hexagon", "older"]);
+        let paper = &result.entries[1];
+        assert!(paper.preprint);
+        assert_eq!(paper.status, "Preprint");
+        assert_eq!(paper.links[0].label, "Hexagon");
+        assert_eq!(paper.citation.version, "Hexagon version · 2026");
+    }
+
+    #[test]
+    fn only_marked_papers_open_the_ai_statement() {
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\nai_statement = 'We used AI.'\n[overrides.hexagon]\nai = true",
+        )
+        .unwrap();
+        let result = from_bibtex(&format!("{HEXAGON}\n{NEWER}"), &config).unwrap();
+        let marked = render_card(&result.entries[1]);
+        assert!(marked.contains("popovertarget=\"ai-hexagon\""));
+        assert!(marked.contains("id=\"ai-hexagon\""));
+        assert!(marked.contains("We used AI."));
+        assert!(!render_card(&result.entries[0]).contains("popover"));
+
+        let missing: Config =
+            toml::from_str("heading = 'Publications'\n[overrides.hexagon]\nai = true").unwrap();
+        assert!(from_bibtex(HEXAGON, &missing).is_err());
     }
 
     #[test]
