@@ -243,7 +243,7 @@ title = "Expanders"
 
 [[groups.topics.items]]
 title = "Hoory, Linial, and Wigderson — Expander Graphs and their Applications"
-url = "https://www.cs.huji.ac.il/~nati/PAPERS/expander_survey.pdf"
+url = "https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf"
 note = "The standard survey on expander graphs."
 
 [[groups.topics]]
@@ -379,7 +379,7 @@ title = "Pseudorandomness"
 
 [[groups.topics.items]]
 title = "Pseudorandomness and Combinatorial Constructions"
-url = "https://cs.stanford.edu/people/trevisan/pacc/"
+url = "https://theory.stanford.edu/~trevisan/pacc/"
 note = "Lecture notes on pseudorandomness, extractors, and derandomization."
 institution = "University of California, Berkeley"
 instructors = ["Luca Trevisan"]
