@@ -37,6 +37,9 @@ venue = "ASIACRYPT"
 note = "Earlier preprint under a different title"
 eprint = "https://eprint.iacr.org/2024/1645"
 
+[overrides."EPRINT:DatSah26"]
+eccc = "https://eccc.weizmann.ac.il/report/2027/001/"
+
 [overrides."EPRINT:Datta26"]
 title = "Public-Key Cryptography in AC⁰ against AC⁰ from Circuit Lower Bounds"
 arxiv = "https://arxiv.org/abs/2612.38071"

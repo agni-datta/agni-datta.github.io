@@ -30,14 +30,16 @@ struct DisplayOverride {
     year: Option<u16>,
     note: Option<String>,
     eprint: Option<String>,
+    eccc: Option<String>,
     arxiv: Option<String>,
     #[serde(default)]
     ai: bool,
 }
 
 /// The servers whose papers count as preprints, by host and by the label of their links.
-const PREPRINT_SERVERS: [(&str, &str); 2] = [
+const PREPRINT_SERVERS: [(&str, &str); 3] = [
     ("eprint.iacr.org", "ePrint"),
+    ("eccc.weizmann.ac.il", "ECCC"),
     ("hexagonmath.org", "Hexagon"),
 ];
 
@@ -189,6 +191,22 @@ fn from_bibtex(source: &str, config: &Config) -> Result<Publications> {
                 },
             );
         }
+        if let Some(url) = display.and_then(|value| value.eccc.as_ref()) {
+            ensure!(
+                is_eccc_report(url),
+                "{}: eccc must be an https://eccc.weizmann.ac.il/report/ URL with a year and a number",
+                entry.key
+            );
+            ensure!(
+                server != Some("ECCC"),
+                "{}: eccc is for a citation without its own ECCC url",
+                entry.key
+            );
+            links.push(Link {
+                label: "ECCC".into(),
+                url: url.clone(),
+            });
+        }
         if let Some(url) = display.and_then(|value| value.arxiv.as_ref()) {
             ensure!(
                 url.strip_prefix("https://arxiv.org/abs/")
@@ -277,6 +295,14 @@ fn eprint_number(links: &[Link]) -> Option<(u16, u32)> {
     let (_, id) = link.url.split_once("://eprint.iacr.org/")?;
     let (year, number) = id.trim_end_matches(".pdf").split_once('/')?;
     Some((year.parse().ok()?, number.parse().ok()?))
+}
+
+/// Whether the address is a report page such as https://eccc.weizmann.ac.il/report/2027/001/.
+fn is_eccc_report(url: &str) -> bool {
+    let number = |text: &str| !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit());
+    url.strip_prefix("https://eccc.weizmann.ac.il/report/")
+        .and_then(|id| id.trim_end_matches('/').split_once('/'))
+        .is_some_and(|(year, report)| year.len() == 4 && number(year) && number(report))
 }
 
 fn field(entry: &Entry, name: &str) -> Option<String> {
@@ -535,6 +561,63 @@ mod tests {
         assert_eq!(paper.status, "Preprint");
         assert_eq!(paper.citation.version, "ePrint version · 2026");
         assert_eq!(citation_text(paper), NEWER);
+    }
+
+    #[test]
+    fn eccc_links_follow_the_eprint_link_and_keep_its_citation() {
+        let config: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.newer]\neccc = 'https://eccc.weizmann.ac.il/report/2027/001/'\narxiv = 'https://arxiv.org/abs/2610.07351'",
+        )
+        .unwrap();
+        let result = from_bibtex(NEWER, &config).unwrap();
+        let paper = &result.entries[0];
+        let labels: Vec<_> = paper.links.iter().map(|link| link.label.as_str()).collect();
+        assert_eq!(labels, ["ePrint", "ECCC", "arXiv"]);
+        assert_eq!(
+            paper.links[1].url,
+            "https://eccc.weizmann.ac.il/report/2027/001/"
+        );
+        assert_eq!(paper.status, "Preprint");
+        assert_eq!(paper.citation.version, "ePrint version · 2026");
+        assert_eq!(citation_text(paper), NEWER);
+        assert!(
+            render_card(paper)
+                .contains("href=\"https://eccc.weizmann.ac.il/report/2027/001/\">ECCC</a>")
+        );
+    }
+
+    #[test]
+    fn eccc_papers_are_preprints_and_take_no_second_eccc_link() {
+        let source = "@misc{eccc, title={An ECCC paper}, author={Agni Datta}, year={2026}, url={https://eccc.weizmann.ac.il/report/2026/001/}}";
+        let result = from_bibtex(source, &config()).unwrap();
+        let paper = &result.entries[0];
+        assert!(paper.preprint);
+        assert_eq!(paper.links[0].label, "ECCC");
+        assert_eq!(paper.citation.version, "ECCC version · 2026");
+
+        let duplicate: Config = toml::from_str(
+            "heading = 'Publications'\n[overrides.eccc]\neccc = 'https://eccc.weizmann.ac.il/report/2026/001/'",
+        )
+        .unwrap();
+        let error = from_bibtex(source, &duplicate).unwrap_err().to_string();
+        assert!(error.contains("its own ECCC url"), "{error}");
+    }
+
+    #[test]
+    fn rejects_eccc_links_without_a_report_number() {
+        for url in [
+            "https://eccc.weizmann.ac.il/report/2027/",
+            "https://eccc.weizmann.ac.il/report/2027/001/download/",
+            "http://eccc.weizmann.ac.il/report/2027/001/",
+            "https://example.test/report/2027/001/",
+        ] {
+            let config: Config = toml::from_str(&format!(
+                "heading = 'Publications'\n[overrides.newer]\neccc = '{url}'"
+            ))
+            .unwrap();
+            let error = from_bibtex(NEWER, &config).unwrap_err().to_string();
+            assert!(error.contains("newer") && error.contains("eccc"), "{error}");
+        }
     }
 
     const HEXAGON: &str = "@misc{hexagon, title={A Hexagon paper}, author={Agni Datta}, year={2026}, url={https://hexagonmath.org/2612.08451v2}}";
